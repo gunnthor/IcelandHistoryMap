@@ -6,10 +6,9 @@ import { useI18n } from '../../i18n';
 // "All eras" + one button per era. Toggle buttons (aria-pressed), not a
 // radio group: the year range can be something no button describes (a
 // dragged brush), and picking the active era again returns to all years.
-// Wide: a segmented strip (the rail right below labels each band with its
-// years, so the tabs don't repeat them). Compact: chips that scroll sideways
-// and keep the active one in view.
-export function EraPicker({ variant }: { variant: 'tabs' | 'chips' }) {
+// Chips that scroll sideways and keep the active one in view — compact
+// layouts only; on wide screens the rail's own band labels are the buttons.
+export function EraPicker() {
   const x = useExplorer();
   const { t } = useI18n();
   const [r0, r1] = x.state.filters.yearRange;
@@ -44,7 +43,7 @@ export function EraPicker({ variant }: { variant: 'tabs' | 'chips' }) {
     }
     updateFade();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeKey, variant]);
+  }, [activeKey]);
 
   const updateFade = () => {
     const el = scroller.current;
@@ -65,13 +64,12 @@ export function EraPicker({ variant }: { variant: 'tabs' | 'chips' }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const chips = variant === 'chips';
   return (
     <div
       ref={scroller}
       role="group"
       aria-label={t.timeline.erasAria}
-      className={chips ? 'tl-chips' : 'tl-eras ui-seg'}
+      className="tl-chips"
       data-fade={fade}
       onScroll={updateFade}
     >
@@ -79,7 +77,7 @@ export function EraPicker({ variant }: { variant: 'tabs' | 'chips' }) {
         <button
           key={item.id ?? 'all'}
           type="button"
-          className={chips ? 'ui-chip tl-chip' : 'ui-seg__btn tl-era'}
+          className="ui-chip tl-chip"
           aria-pressed={item.pressed}
           title={item.title}
           onClick={() => x.selectEra(item.id)}

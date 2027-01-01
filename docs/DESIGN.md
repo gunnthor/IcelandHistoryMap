@@ -40,6 +40,26 @@ solid / half / hollow timeline tick; ●●● / ●●○ / ●○○ pips (`<P
 "fun boxes", card-in-card nesting, the permanent disclaimer box (moves to About + the story's trust
 section).
 
+## 1b. Progressive disclosure (January 2027 — supersedes §3–4 where they differ)
+
+Three levels; nothing moves to the next one unless the visitor asks:
+
+1. **Explore** — map, one-row time dock, search, Surprise me, Story routes. Each era is named once:
+   on wide screens the rail's band labels *are* the era buttons (`.tl-era`). The event count and
+   "All eras" appear only while something is filtered.
+2. **Discover** (`depth: 'brief'`) — a compact card: title, date, place, certainty + top caveat,
+   legend strip, summary, one primary button. The dock keeps its full width. On phones this is the
+   sheet's peek.
+3. **Dive deeper** (`depth: 'full'`) — the full-height folio / raised sheet, in foldable sections
+   named as questions (`Section` in `StoryArticle.tsx`). "What happened?" and "Why did it happen?"
+   start open; what you fold or unfold holds between stories. Folded headings hint at their content
+   with the data's own words. Related events are never folded.
+
+Depth persists when moving on from inside a story (Earlier/Later, related, routes, arrow keys) and
+resets to the brief for anything picked from the map, timeline or search. Escape and the shrink
+button step back: full → brief → closed (or minimized). While a route runs, "Next stop" is the one
+ember button and the full-story button turns secondary.
+
 ## 2. Foundations (already built — use, don't fork)
 
 | File | What |

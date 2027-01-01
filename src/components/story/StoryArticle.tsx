@@ -5,7 +5,7 @@ import { PEOPLE, cleanPersonName, followableAt } from '../../state/people';
 import { useI18n } from '../../i18n';
 import { Button, Pips } from '../ui';
 import { FLAG_ICONS, Icon, TypeSeal } from '../icons/Icon';
-import { SheetContext, useStory } from './context';
+import { SectionId, SheetContext, useStory } from './context';
 import { Locator } from './Locator';
 import {
   correctionUrl,
@@ -23,8 +23,9 @@ import {
 } from './format';
 
 // ── The article: one column, read top to bottom ──
-// Masthead → lede → at a glance → the story → connections → how sure we
-// are → sources. Hierarchy comes from type, space and hairlines, never from
+// The brief is masthead + lede. The full story adds sections named for the
+// questions people ask, each folding away on its own; a folded heading still
+// hints at what's inside. Hierarchy comes from type, space and hairlines, never from
 // tinted boxes. Every word below the headings is the data's own.
 
 /** "Name (detail)" with the detail set lighter. */
@@ -38,13 +39,45 @@ function Paren({ text }: { text: string }) {
   );
 }
 
-function Section({ id, title, className, children }: { id: string; title: string; className?: string; children: ReactNode }) {
+/** One question, folded or not. `hint` is a taste of what's inside, shown
+ *  while it's folded — always the data's own words or a count. */
+function Section({
+  id,
+  title,
+  hint,
+  className,
+  children,
+}: {
+  id: SectionId;
+  title: string;
+  hint?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const { openSections, toggleSection } = useStory();
+  const open = openSections.has(id);
+  const key = `story-${id}`;
   return (
-    <section className={`story-section${className ? ` ${className}` : ''}`} aria-labelledby={id}>
-      <h3 id={id} className="story-h3" tabIndex={-1}>
-        {title}
+    <section id={key} className={`story-section${className ? ` ${className}` : ''}`} data-open={open || undefined}>
+      <h3 className="story-fold">
+        <button
+          type="button"
+          id={`${key}-h`}
+          className="story-fold__btn"
+          aria-expanded={open}
+          aria-controls={`${key}-body`}
+          onClick={() => toggleSection(id)}
+        >
+          <span className="story-fold__text">
+            <span className="story-fold__title">{title}</span>
+            {hint && !open && <span className="story-fold__hint">{hint}</span>}
+          </span>
+          <Icon name="chevron-down" size={20} className="story-fold__chev" />
+        </button>
       </h3>
-      {children}
+      <div id={`${key}-body`} className="story-fold__body" role="region" aria-labelledby={`${key}-h`} hidden={!open}>
+        {children}
+      </div>
     </section>
   );
 }
@@ -77,6 +110,7 @@ function Masthead({ e }: { e: ConflictEvent }) {
   const { t, lang } = useI18n();
   const ctl = useStory();
   const sheet = useContext(SheetContext);
+  const depth = sheet?.depth ?? ctl.depth;
   const flags = e.uncertaintyFlags ?? [];
   const range = yearRange(e);
   const caveat = headlineCaveat(e);
@@ -102,7 +136,7 @@ function Masthead({ e }: { e: ConflictEvent }) {
         </p>
       </div>
       <div className="masthead__where">
-        <Locator event={e} />
+        {depth === 'full' && <Locator event={e} />}
         <p className="masthead__dateline">
           <span className="masthead__date">{e.dateText ?? e.year}</span>
           <span className="masthead__dot" aria-hidden="true">
@@ -172,7 +206,7 @@ function Lede({ e }: { e: ConflictEvent }) {
         {ctl.eli12 ? t.story.eli12Back : t.story.eli12}
       </Button>
       {sheet && (
-        <Button variant="secondary" iconEnd="chevron-up" className="story-peek-more" onClick={() => sheet.expand()}>
+        <Button variant="primary" iconEnd="chevron-up" className="story-peek-more" onClick={() => sheet.expand()}>
           {t.story.readFull}
         </Button>
       )}
@@ -180,13 +214,41 @@ function Lede({ e }: { e: ConflictEvent }) {
   );
 }
 
-function Glance({ e }: { e: ConflictEvent }) {
+function Happened({ e }: { e: ConflictEvent }) {
+  const { t } = useI18n();
+  if (!e.humanDrama && !e.winner && !e.casualtyEstimate) return null;
+  return (
+    <Section id="happened" title={t.story.whatHappened} className="prose prose--human">
+      {e.humanDrama && <p>{e.humanDrama}</p>}
+      {(e.winner || e.casualtyEstimate) && (
+        <dl className="ledger">
+          {e.winner && (
+            <div className="ledger__row">
+              <dt>{t.story.outcome}</dt>
+              <dd>{e.winner}</dd>
+            </div>
+          )}
+          {e.casualtyEstimate && (
+            <div className="ledger__row">
+              <dt>{t.story.humanCost}</dt>
+              <dd>{e.casualtyEstimate}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+    </Section>
+  );
+}
+
+function Who({ e }: { e: ConflictEvent }) {
   const { t } = useI18n();
   const x = useExplorer();
   const following = x.route?.person?.key;
   const f = e.factions;
+  if (!f.length && !e.keyPeople.length) return null;
+  const hint = (e.keyPeople.length ? e.keyPeople.map(cleanPersonName) : f.map((s) => splitParen(s)[0])).join(', ');
   return (
-    <Section id="story-glance" title={t.story.atAGlance} className="glance">
+    <Section id="who" title={t.story.whoInvolved} hint={hint}>
       <dl className="ledger">
         {f.length > 0 && (
           <div className="ledger__row">
@@ -214,18 +276,6 @@ function Glance({ e }: { e: ConflictEvent }) {
                 </ul>
               )}
             </dd>
-          </div>
-        )}
-        {e.winner && (
-          <div className="ledger__row">
-            <dt>{t.story.outcome}</dt>
-            <dd>{e.winner}</dd>
-          </div>
-        )}
-        {e.casualtyEstimate && (
-          <div className="ledger__row">
-            <dt>{t.story.humanCost}</dt>
-            <dd>{e.casualtyEstimate}</dd>
           </div>
         )}
         {e.keyPeople.length > 0 && (
@@ -269,43 +319,42 @@ function Glance({ e }: { e: ConflictEvent }) {
   );
 }
 
-function TheStory({ e }: { e: ConflictEvent }) {
+function Reasons({ e }: { e: ConflictEvent }) {
   const { t } = useI18n();
   return (
     <>
-      {e.humanDrama && (
-        <Section id="story-human" title={t.story.humanStory} className="prose prose--human">
-          <p>{e.humanDrama}</p>
-        </Section>
-      )}
-      <Section id="story-why" title={t.story.whyHappened} className="prose">
+      <Section id="why" title={t.story.whyHappened} className="prose">
         <p>{e.whyItHappened}</p>
       </Section>
-      <Section id="story-matters" title={t.story.whyMatters} className="prose">
+      <Section id="matters" title={t.story.whyMatters} className="prose">
         <p>{e.whyItMatters}</p>
       </Section>
-      {e.modernTranslation && (
-        <Section id="story-modern" title={t.story.modernTitle} className="prose analogy">
-          <p className="analogy__note">{t.story.modernNote}</p>
-          <p>{e.modernTranslation}</p>
-        </Section>
-      )}
     </>
   );
 }
 
-function Connections({ e }: { e: ConflictEvent }) {
+function Modern({ e }: { e: ConflictEvent }) {
+  const { t } = useI18n();
+  if (!e.modernTranslation) return null;
+  return (
+    <Section id="modern" title={t.story.modernTitle} hint={t.story.modernNote} className="prose analogy">
+      <p className="analogy__note">{t.story.modernNote}</p>
+      <p>{e.modernTranslation}</p>
+    </Section>
+  );
+}
+
+function Chain({ e }: { e: ConflictEvent }) {
   const { t } = useI18n();
   const x = useExplorer();
   const before = e.before;
   const after = e.after;
   const beforeTo = before?.eventId ? x.byId.get(before.eventId) : undefined;
   const afterTo = after?.eventId ? x.byId.get(after.eventId) : undefined;
-  const also = seeAlso(e, x.byId);
+  if (!before && !after) return null;
+  const hint = [beforeTo?.name, afterTo?.name].filter(Boolean).join(' · ');
   return (
-    <>
-      {(before || after) && (
-        <Section id="story-chain" title={t.story.chain} className="chain-section">
+        <Section id="chain" title={t.story.chain} hint={hint || undefined}>
           <ol className="chain">
             {before && (
               <li className="chain__node">
@@ -330,9 +379,20 @@ function Connections({ e }: { e: ConflictEvent }) {
             )}
           </ol>
         </Section>
-      )}
-      {also.length > 0 && (
-        <Section id="story-also" title={t.story.seeAlso}>
+  );
+}
+
+/** Never folded: this is the way on to the next story. */
+function Related({ e }: { e: ConflictEvent }) {
+  const { t } = useI18n();
+  const x = useExplorer();
+  const also = seeAlso(e, x.byId);
+  if (!also.length) return null;
+  return (
+        <section className="story-related" aria-labelledby="story-also">
+          <h3 id="story-also" className="story-h3">
+            {t.story.seeAlso}
+          </h3>
           <ul className="also">
             {also.map((r) => (
               <li key={r.id}>
@@ -340,9 +400,7 @@ function Connections({ e }: { e: ConflictEvent }) {
               </li>
             ))}
           </ul>
-        </Section>
-      )}
-    </>
+        </section>
   );
 }
 
@@ -368,10 +426,7 @@ function Trust({ e }: { e: ConflictEvent }) {
   const { established, open } = splitFlags(e);
   const conf = t.confidence[e.confidence];
   return (
-    <section id="story-trust" className="story-section trust" aria-labelledby="story-trust-h">
-      <h3 id="story-trust-h" className="story-h3" tabIndex={-1}>
-        {t.story.howSure}
-      </h3>
+    <Section id="trust" title={t.story.howSure} hint={conf.label} className="trust">
       <p className="trust__rating">
         <Pips confidence={e.confidence} className="trust__pips" />
         <span>
@@ -392,18 +447,16 @@ function Trust({ e }: { e: ConflictEvent }) {
           <FlagList flags={open} tone="open" />
         </div>
       )}
-    </section>
+    </Section>
   );
 }
 
 function Sources({ e }: { e: ConflictEvent }) {
   const { t } = useI18n();
   const { cited, notes } = splitSources(e.sources);
-  const issue = correctionUrl(t.story.issueTitle(e.name, e.id), t.story.issueBody(eventUrl(e.id)));
+  if (!cited.length && !notes.length) return null;
   return (
-    <>
-      {(cited.length > 0 || notes.length > 0) && (
-        <Section id="story-sources" title={t.story.sources} className="sources-section">
+        <Section id="sources" title={t.story.sources} hint={cited.length ? t.story.sourceCount(cited.length) : undefined}>
           {cited.length > 0 && (
             <ol className="sources">
               {cited.map((s, i) => (
@@ -434,7 +487,13 @@ function Sources({ e }: { e: ConflictEvent }) {
             </div>
           )}
         </Section>
-      )}
+  );
+}
+
+function Colophon({ e }: { e: ConflictEvent }) {
+  const { t } = useI18n();
+  const issue = correctionUrl(t.story.issueTitle(e.name, e.id), t.story.issueBody(eventUrl(e.id)));
+  return (
       <p className="colophon">
         {t.story.spotError}{' '}
         <a href={issue} target="_blank" rel="noopener noreferrer">
@@ -443,7 +502,6 @@ function Sources({ e }: { e: ConflictEvent }) {
           <span className="visually-hidden"> {t.opensNewTab}</span>
         </a>
       </p>
-    </>
   );
 }
 
@@ -470,18 +528,25 @@ export function DeepLinkLine() {
 }
 
 export function StoryArticle() {
-  const { event: e } = useStory();
+  const { event: e, depth: folioDepth } = useStory();
+  const depth = useContext(SheetContext)?.depth ?? folioDepth;
   return (
     <article className="story-article" key={e.id}>
       <Masthead e={e} />
       <Lede e={e} />
-      <div className="story-body">
-        <Glance e={e} />
-        <TheStory e={e} />
-        <Connections e={e} />
-        <Trust e={e} />
-        <Sources e={e} />
-      </div>
+      {depth === 'full' && (
+        <div className="story-body">
+          <Happened e={e} />
+          <Who e={e} />
+          <Reasons e={e} />
+          <Chain e={e} />
+          <Modern e={e} />
+          <Trust e={e} />
+          <Sources e={e} />
+          <Related e={e} />
+          <Colophon e={e} />
+        </div>
+      )}
     </article>
   );
 }

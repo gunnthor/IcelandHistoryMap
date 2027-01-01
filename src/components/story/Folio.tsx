@@ -2,15 +2,17 @@ import { CSSProperties, useEffect, useState } from 'react';
 import { useExplorer } from '../../state/explorer';
 import { setInset } from '../../state/layout';
 import { useI18n } from '../../i18n';
-import { IconButton } from '../ui';
+import { Button, IconButton } from '../ui';
 import { useStory } from './context';
 import { DeepLinkLine, StoryArticle } from './StoryArticle';
 import { EndCard } from './EndCard';
 import { Ribbon, ShareButton, StepButtons, StoryBar, StoryFooter, useScrolledPastTitle } from './StoryChrome';
 
 // ── Wide shells ──
-// The folio: a vellum placard docked right under the top row, minimizable to
-// a title strip. `side`: landscape phones, where it becomes a full-height
+// The folio: a vellum placard docked right under the top row. It opens as a
+// compact card (the brief) with the map and the whole time dock still in
+// view; "Discover the full story" grows it to a full-height page. The same
+// button shrinks it a step at a time: page → card → title strip. `side`: landscape phones, where it becomes a full-height
 // side sheet and the top row shrinks to a floating bar.
 export function Folio({ side }: { side: boolean }) {
   const { t } = useI18n();
@@ -40,6 +42,22 @@ export function Folio({ side }: { side: boolean }) {
     };
   }, [el, min]);
 
+  const full = ctl.depth === 'full' || !!ctl.finished;
+
+  // Only the full-height page reaches down to the time dock; for the card the
+  // dock keeps its width, so the time axis doesn't reflow under the pointer.
+  useEffect(() => {
+    if (!el || min || !full) return;
+    const root = document.documentElement.style;
+    const measure = () => root.setProperty('--dock-right', `${Math.max(0, window.innerWidth - el.offsetLeft)}px`);
+    measure();
+    window.addEventListener('resize', measure);
+    return () => {
+      window.removeEventListener('resize', measure);
+      root.removeProperty('--dock-right');
+    };
+  }, [el, min, full]);
+
   // Picking something yourself means you want to read it.
   useEffect(() => {
     if (ctl.userOpened || ctl.finished) setMin(false);
@@ -51,9 +69,10 @@ export function Folio({ side }: { side: boolean }) {
   const toggle = (
     <IconButton
       key="toggle"
+      className="story-toggle"
       icon={min ? 'maximize' : 'minimize'}
-      label={min ? t.story.expand : t.story.minimize}
-      onClick={() => setMin(!min)}
+      label={min ? t.story.expand : full ? t.story.backToSummary : t.story.minimize}
+      onClick={() => (full && !min ? ctl.setDepth('brief') : setMin(!min))}
     />
   );
   const closeBtn = <IconButton key="close" icon="x" label={t.story.closeAria} title={t.story.close} onClick={ctl.close} />;
@@ -61,7 +80,7 @@ export function Folio({ side }: { side: boolean }) {
   return (
     <aside
       ref={setEl}
-      className={`story story--${side ? 'side' : 'folio'}${min ? ' is-min' : ''}`}
+      className={`story story--${side ? 'side' : 'folio'}${min ? ' is-min' : full ? ' is-full' : ' is-brief'}`}
       aria-labelledby={ctl.titleId}
       style={style}
     >
@@ -80,9 +99,9 @@ export function Folio({ side }: { side: boolean }) {
             closeBtn
           ) : (
             <>
-              <IconButton key="map" icon="pin" label={t.story.showOnMap} onClick={x.requestFocus} />
+              {full && <IconButton key="map" icon="pin" label={t.story.showOnMap} onClick={x.requestFocus} />}
               <ShareButton key="share" />
-              {!side && toggle}
+              {(full || !side) && toggle}
               {closeBtn}
             </>
           )
@@ -100,6 +119,19 @@ export function Folio({ side }: { side: boolean }) {
               </>
             )}
           </div>
+          {!full && (
+            <div className="story-cta on-vellum">
+              <Button
+                variant={x.route ? 'secondary' : 'primary'}
+                iconEnd="arrow-right"
+                className="story-more"
+                aria-expanded={false}
+                onClick={() => ctl.setDepth('full')}
+              >
+                {t.story.readFull}
+              </Button>
+            </div>
+          )}
           <StoryFooter />
         </>
       )}

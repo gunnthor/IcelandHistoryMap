@@ -78,6 +78,9 @@ function WideBar() {
           />
         </div>
         <nav className="chrome-cluster ui-glass" aria-label={t.chrome.header.menu}>
+          <Button variant="ghost" icon="shuffle" className="chrome-cluster__btn chrome-cluster__surprise" onClick={x.surprise}>
+            <span className="chrome-label">{t.chrome.welcome.surprise}</span>
+          </Button>
           <Button
             variant="ghost"
             icon="route"
@@ -87,16 +90,13 @@ function WideBar() {
           >
             <span className="chrome-label">{t.chrome.header.routes}</span>
           </Button>
-          <Button
-            variant="ghost"
+          <IconButton
             icon="info"
+            label={t.chrome.header.aboutTitle}
             className="chrome-cluster__btn chrome-cluster__about"
             aria-haspopup="dialog"
-            title={t.chrome.header.aboutTitle}
             onClick={() => x.openDialog('about')}
-          >
-            <span className="chrome-label">{t.chrome.header.about}</span>
-          </Button>
+          />
           <LanguageSwitch />
         </nav>
       </div>
@@ -180,6 +180,13 @@ function CompactBar({ floating }: { floating: boolean }) {
           }
         />
       </header>
+      {/* The overview's one invitation, in thumb reach. Gone once a story,
+          the welcome card or the "nothing matches" card has the floor. */}
+      {!floating && !x.selected && !x.state.welcome && x.filtered.length > 0 && (
+        <Button variant="secondary" icon="shuffle" className="chrome-surprise ui-glass" onClick={x.surprise}>
+          {t.chrome.welcome.surprise}
+        </Button>
+      )}
       <SearchView open={searchOpen} onClose={() => setSearchOpen(false)} onFilters={() => setFiltersOpen(true)} />
       <MenuSheet open={menuOpen} onClose={() => setMenuOpen(false)} onFilters={openFiltersFromMenu} />
       <FiltersSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} />

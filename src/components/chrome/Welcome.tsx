@@ -90,7 +90,6 @@ export function Welcome({ compact, short }: { compact: boolean; short?: boolean 
       aria-labelledby="welcome-title"
     >
       <IconButton icon="x" label={w.dismiss} className="chrome-welcome__close" onClick={dismiss} />
-      <p className="t-eyebrow chrome-welcome__eyebrow">{t.brand.full}</p>
       <h2 id="welcome-title" className="chrome-welcome__title">
         {w.title}
       </h2>
@@ -108,20 +107,13 @@ export function Welcome({ compact, short }: { compact: boolean; short?: boolean 
       )}
 
       <div className="chrome-welcome__more">
-        <Button variant="secondary" icon="play" onClick={x.play}>
-          {compact ? w.playShort : w.play}
-        </Button>
         <Button variant="secondary" icon="shuffle" onClick={x.surprise}>
           {w.surprise}
         </Button>
-      </div>
-
-      <p className="chrome-welcome__foot">
-        <span className="chrome-welcome__or">{w.orClick}</span>
-        <Button variant="ghost" size="sm" onClick={dismiss}>
+        <Button variant="ghost" className="chrome-welcome__explore" onClick={dismiss}>
           {w.explore}
         </Button>
-      </p>
+      </div>
     </section>
   );
 }

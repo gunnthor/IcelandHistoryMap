@@ -5,6 +5,9 @@ node_modules
 dist
 dist-ssr
 
+# Browser-check screenshots (scripts/e2e)
+scripts/e2e/shots/
+
 # Local / editor
 *.local
 .DS_Store

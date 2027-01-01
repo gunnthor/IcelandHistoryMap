@@ -6,7 +6,6 @@ import { enPick, isPick } from './plural';
 export interface ChromeStrings {
   header: {
     routes: string;
-    about: string;
     aboutTitle: string;
     menu: string;
     search: string;
@@ -60,12 +59,8 @@ export interface ChromeStrings {
     title: string;
     body: (n: number) => string;
     startHere: string;
-    play: string;
-    /** Phones: the same action, shorter. */
-    playShort: string;
     surprise: string;
     explore: string;
-    orClick: string;
     dismiss: string;
     linkedIntro: (n: number) => string;
     seeWholeMap: string;
@@ -103,7 +98,6 @@ export interface ChromeStrings {
 const en: ChromeStrings = {
   header: {
     routes: 'Story routes',
-    about: 'About',
     aboutTitle: 'About this map',
     menu: 'Menu',
     search: 'Search',
@@ -152,11 +146,8 @@ const en: ChromeStrings = {
     body: (n) =>
       `${n} stories from Iceland's bloodiest history, pinned where they happened — each with how sure historians are.`,
     startHere: 'Start here',
-    play: 'Play everything, oldest first',
-    playShort: 'Play all',
     surprise: 'Surprise me',
     explore: 'Explore on my own',
-    orClick: 'or just click any marker',
     dismiss: 'Dismiss',
     linkedIntro: (n) => `One of ${n} stories on a map of Iceland's violent history.`,
     seeWholeMap: 'See the whole map',
@@ -203,7 +194,6 @@ const en: ChromeStrings = {
 const is: ChromeStrings = {
   header: {
     routes: 'Söguleiðir',
-    about: 'Um vefinn',
     aboutTitle: 'Um þetta kort',
     menu: 'Valmynd',
     search: 'Leita',
@@ -252,11 +242,8 @@ const is: ChromeStrings = {
     body: (n) =>
       `${n} ${isPick(n, 'saga', 'sögur')} úr blóðugustu köflum Íslandssögunnar, ${isPick(n, 'merkt', 'merktar')} á kortið þar sem þær gerðust — ásamt mati á því hversu vissir sagnfræðingar eru.`,
     startHere: 'Byrjaðu hér',
-    play: 'Spila allt, elst fyrst',
-    playShort: 'Spila allt',
     surprise: 'Komdu mér á óvart',
     explore: 'Skoða á eigin vegum',
-    orClick: 'eða smelltu bara á eitthvert merki',
     dismiss: 'Loka',
     linkedIntro: (n) => `Ein af ${n} sögum á korti af blóðugri sögu Íslands.`,
     seeWholeMap: 'Sjá allt kortið',

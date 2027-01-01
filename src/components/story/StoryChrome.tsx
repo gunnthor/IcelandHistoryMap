@@ -207,11 +207,10 @@ function EarlierLater() {
         >
           <Icon name="arrow-left" size={18} />
           <span className="story-chrono__text">
-            <span className="story-chrono__dir">{t.story.earlier}</span>
-            <span className="story-chrono__name">
-              {earlier.name}
-              <span className="story-chrono__year t-num"> · {shortDate(earlier)}</span>
+            <span className="story-chrono__dir t-num">
+              {t.story.earlier} · <span className="story-chrono__when">{shortDate(earlier)}</span>
             </span>
+            <span className="story-chrono__name">{earlier.name}</span>
           </span>
         </button>
       ) : (
@@ -227,11 +226,10 @@ function EarlierLater() {
           onPointerLeave={() => x.setHovered(null)}
         >
           <span className="story-chrono__text">
-            <span className="story-chrono__dir">{t.story.later}</span>
-            <span className="story-chrono__name">
-              {later.name}
-              <span className="story-chrono__year t-num"> · {shortDate(later)}</span>
+            <span className="story-chrono__dir t-num">
+              {t.story.later} · <span className="story-chrono__when">{shortDate(later)}</span>
             </span>
+            <span className="story-chrono__name">{later.name}</span>
           </span>
           <Icon name="arrow-right" size={18} />
         </button>

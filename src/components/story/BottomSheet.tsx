@@ -11,8 +11,8 @@ import { Ribbon, ShareButton, StepButtons, StoryBar, StoryFooter, useScrolledPas
 
 // ════════════════════════════════════════════════════════════════
 // The phone shell: a bottom sheet above the time dock with three snap
-// points. Peek is a placard (title, the opening lines, "Read the full
-// story"); half shows the masthead and the start of the story with the map
+// points. Peek is the brief (title, date, place, certainty, the opening
+// lines, "Discover the full story"); half shows the masthead and the start of the story with the map
 // still live; full reads like a page and is modal (scrim, focus trapped).
 //
 // The sheet is always laid out at full height and only ever moved with a
@@ -39,7 +39,7 @@ interface Metrics {
 
 /** Visible heights (px) of each snap point. */
 function snapHeights(m: Metrics) {
-  const peek = Math.round(Math.min(Math.max(m.peek, 140), m.clipH * 0.55));
+  const peek = Math.round(Math.min(Math.max(m.peek, 140), m.clipH * 0.6));
   const half = Math.round(m.clipH * 0.52);
   // Half only earns its place when it's clearly between the other two.
   const hasHalf = half - peek >= 72 && m.sheetH - half >= 72;
@@ -376,8 +376,10 @@ export function BottomSheet() {
   const full = snap === 'full';
   const style = { ['--pigment' as string]: `var(--type-${ctl.event.type})` } as CSSProperties;
 
+  const sheetCtx = useMemo(() => ({ depth: layout === 'peek' ? ('brief' as const) : ('full' as const), expand }), [layout, expand]);
+
   return (
-    <SheetContext.Provider value={{ expand }}>
+    <SheetContext.Provider value={sheetCtx}>
       {full && <div className="sheet-scrim" aria-hidden="true" onClick={() => setSnap('peek')} />}
       <div className={`sheet-clip${full ? ' is-full' : ''}`} ref={clipRef}>
         <aside

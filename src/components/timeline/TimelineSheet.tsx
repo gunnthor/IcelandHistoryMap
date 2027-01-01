@@ -71,7 +71,7 @@ export function TimelineSheet({
           </h2>
           <span className="tl-sheet__count t-num">{count}</span>
         </div>
-        {showEras && <EraPicker variant="chips" />}
+        {showEras && <EraPicker />}
         <RangeField />
         <div className="tl-sheet__list" ref={listRef}>
           {axis.n === 0 && <p className="tl-empty tl-empty--list">{t.timeline.empty}</p>}

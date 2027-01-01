@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { PLAY_DWELL_MS, useExplorer } from '../../state/explorer';
+import { MAX_YEAR, MIN_YEAR, PLAY_DWELL_MS, useExplorer } from '../../state/explorer';
 import { useIsShort, useLayoutMode, useReportInset } from '../../state/layout';
 import { useI18n } from '../../i18n';
-import { IconButton } from '../ui';
-import { useRangeLabel } from './model';
+import { Button, IconButton } from '../ui';
 import { Rail } from './Rail';
 import { Scrubber } from './Scrubber';
 import { EraPicker } from './EraPicker';
@@ -12,8 +11,8 @@ import './timeline.css';
 
 // ════════════════════════════════════════════════════════════════
 // The time dock: the instrument for travelling through 1,100 years.
-//   wide     — glass dock bottom-left that stops at the folio: play, era
-//              tabs and a status line over the rail (ticks, bands, brush).
+//   wide     — glass dock along the bottom: play and the rail (eras, ticks,
+//              brush). Makes room only for the full-height story.
 //   compact  — full-width dock on phones and tablet portrait: play + era
 //              chips over a scrubber, and ⌃ for the full list and the year
 //              range. Collapses to one row while a story is open.
@@ -64,13 +63,12 @@ export function TimeDock() {
         <PlayButton />
         {variant === 'wide' ? (
           <>
-            <EraPicker variant="tabs" />
-            <Status />
             <Rail />
+            <Narrowed />
           </>
         ) : (
           <>
-            {!collapsed && <EraPicker variant="chips" />}
+            {!collapsed && <EraPicker />}
             <Scrubber />
             <IconButton
               ref={toggleRef}
@@ -118,19 +116,29 @@ function PlayButton() {
   );
 }
 
-function Status() {
+/** What a filter leaves, and the way back to every year — there only while
+ *  something is narrowed. */
+function Narrowed() {
   const x = useExplorer();
   const { t } = useI18n();
-  const range = useRangeLabel();
-  // While playing, "Playing 3 of 15" lives in the story's ribbon next to its
-  // Pause button; the dock keeps showing what's in play (and its dwell line).
-  const count = x.filtersActive ? t.shownOf(x.filtered.length, x.events.length) : t.eventCount(x.events.length);
+  const [r0, r1] = x.state.filters.yearRange;
+  if (!x.filtersActive) return null;
+  const allYears = r0 <= MIN_YEAR && r1 >= MAX_YEAR;
   return (
-    <span className="tl-status t-num">
-      {range && <span className="tl-status__range">{range}</span>}
-      {range && <span aria-hidden="true"> · </span>}
-      {count}
-    </span>
+    <div className="tl-narrowed">
+      <span className="tl-status t-num">{t.shownOf(x.filtered.length, x.events.length)}</span>
+      {!allYears && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="tl-all"
+          title={t.timeline.allErasTitle(MIN_YEAR, MAX_YEAR)}
+          onClick={() => x.selectEra(null)}
+        >
+          {t.timeline.allEras}
+        </Button>
+      )}
+    </div>
   );
 }
 

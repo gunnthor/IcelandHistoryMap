@@ -207,7 +207,7 @@ export function MapStage() {
   }, [map]);
 
   // Compact: controls and credits step aside once the sheet is above peek.
-  const sheetHigh = mode === 'compact' && insets.bottom > window.innerHeight * 0.45;
+  const sheetHigh = mode === 'compact' && insets.bottom > window.innerHeight * 0.53;
   const empty = x.filtered.length === 0;
 
   return (

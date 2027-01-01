@@ -7,7 +7,8 @@ import { at, useAxis } from './model';
 import { Thumb, useBrush } from './useBrush';
 
 // ── The rail (wide layout) ──
-// Three stacked strips on one ordinal axis: era bands with their labels,
+// Three stacked strips on one ordinal axis: the eras — each band's label is
+// the button that selects it, so the eras are named once —
 // the ticks (a listbox — one tab stop), and the axis line carrying century
 // marks and the range brush. Everything is positioned in % of the rail.
 
@@ -128,34 +129,6 @@ export function Rail() {
     return out;
   }, [width, n, list]);
 
-  // ── The needle's year flag sits in the band-label row: hide whichever
-  // band label it would cut through mid-word. ──
-  const bandsRef = useRef<HTMLDivElement>(null);
-  const flagRef = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const host = bandsRef.current;
-    if (!host) return;
-    // Where the flag is going, not where it is: the needle slides between
-    // events, so its live rect still shows the previous position.
-    const rail = railRef.current?.getBoundingClientRect();
-    const fw = flagRef.current?.offsetWidth ?? 0;
-    const cx = rail && n ? rail.left + ((axis.selected + 0.5) / n) * rail.width : 0;
-    const f = rail && fw && axis.selected >= 0 ? { left: cx - fw / 2, right: cx + fw / 2 } : null;
-    host.querySelectorAll<HTMLElement>('.tl-band').forEach((band) => {
-      let covered = false;
-      const label = band.querySelector<HTMLElement>('.tl-band__label');
-      if (f && label) {
-        const top = label.getBoundingClientRect().top;
-        // Only the first line shows; items that wrapped are clipped away.
-        for (const part of label.querySelectorAll<HTMLElement>('.tl-band__name, .tl-band__years')) {
-          const r = part.getBoundingClientRect();
-          if (r.width && r.top < top + 2 && f.left < r.right + 4 && f.right > r.left - 4) covered = true;
-        }
-      }
-      band.toggleAttribute('data-covered', covered);
-    });
-  }, [axis.selected, width, axis.bands, n]);
-
   if (!n) {
     return (
       <div className="tl-rail tl-rail--empty" ref={railRef}>
@@ -198,20 +171,25 @@ export function Rail() {
 
   return (
     <div className="tl-rail" ref={railRef} data-ranged={ranged || undefined}>
-      <div className="tl-bands" aria-hidden="true" ref={bandsRef}>
+      <div className="tl-bands" role="group" aria-label={t.timeline.erasAria}>
         {axis.bands.map((b) => (
           <div
             key={b.id}
             className="tl-band"
             data-active={b.active || undefined}
             style={{ left: at(b.first, n), width: at(b.last + 1 - b.first, n) }}
-            title={b.hint}
           >
-            <span className="tl-band__label">
-              <i className="tl-band__strut" />
-              <span className="tl-band__name">{b.label}</span>
-              <span className="tl-band__years">{b.years}</span>
-            </span>
+            <button
+              type="button"
+              className="tl-era"
+              aria-pressed={b.active}
+              aria-label={`${b.label}, ${b.years}`}
+              title={`${b.label}, ${b.years}${b.hint ? ` — ${b.hint}` : ''}`}
+              onClick={() => x.selectEra(b.id)}
+            >
+              <span className="tl-era__name">{b.label}</span>
+              <span className="tl-era__years">{b.years}</span>
+            </button>
           </div>
         ))}
       </div>
@@ -222,7 +200,7 @@ export function Rail() {
 
       {sel && (
         <div className="tl-needle" aria-hidden="true" style={{ left: at(axis.selected + 0.5, n) }}>
-          <span className="tl-needle__flag" ref={flagRef}>
+          <span className="tl-needle__flag">
             {sel.year}
           </span>
         </div>

@@ -1,3 +1,5 @@
+import { enPick, isPick } from './plural';
+
 // The story folio (desktop) and story sheet (mobile). Owned by the story
 // area. Labels follow docs/DESIGN.md §Story; no emoji in labels.
 
@@ -5,6 +7,8 @@ export interface StoryStrings {
   close: string;
   closeAria: string;
   minimize: string;
+  /** The full-height folio's shrink button: back to the short card. */
+  backToSummary: string;
   expand: string;
   readFull: string;
   showOnMap: string;
@@ -14,14 +18,16 @@ export interface StoryStrings {
   locationApprox: string;
   eli12: string;
   eli12Back: string;
-  atAGlance: string;
   sides: string;
   vs: string;
   struggle: string;
   outcome: string;
   humanCost: string;
   keyPeople: string;
-  humanStory: string;
+  whatHappened: string;
+  whoInvolved: string;
+  /** Collapsed "Sources" heading: how many are cited. */
+  sourceCount: (n: number) => string;
   whyHappened: string;
   whyMatters: string;
   modernTitle: string;
@@ -62,8 +68,9 @@ const en: StoryStrings = {
   close: 'Close',
   closeAria: 'Close the story',
   minimize: 'Minimize',
+  backToSummary: 'Back to the summary',
   expand: 'Expand',
-  readFull: 'Read the full story',
+  readFull: 'Discover the full story',
   showOnMap: 'Show on map',
   share: 'Share',
   shareAria: 'Share a link to this event',
@@ -71,23 +78,24 @@ const en: StoryStrings = {
   locationApprox: 'Location approximate',
   eli12: "Explain like I'm 12",
   eli12Back: 'Back to the full version',
-  atAGlance: 'At a glance',
   sides: 'Sides',
   vs: 'vs',
   struggle: 'The struggle',
   outcome: 'Outcome',
   humanCost: 'Human cost',
   keyPeople: 'Key people',
-  humanStory: 'The human story',
-  whyHappened: 'Why it happened',
-  whyMatters: 'Why it matters',
+  whatHappened: 'What happened?',
+  whoInvolved: 'Who was involved?',
+  sourceCount: (n) => `${n} ${enPick(n, 'source', 'sources')}`,
+  whyHappened: 'Why did it happen?',
+  whyMatters: 'Why does it matter?',
   modernTitle: 'If this happened today',
   modernNote: 'A modern analogy',
-  chain: 'The chain of events',
+  chain: 'What happened before and after?',
   before: 'Before this',
   after: 'After this',
   thisEvent: 'This event',
-  seeAlso: 'See also',
+  seeAlso: 'Related events',
   howSure: 'How sure are we?',
   established: 'Well established',
   openQuestions: 'Open questions',
@@ -113,6 +121,7 @@ const is: StoryStrings = {
   close: 'Loka',
   closeAria: 'Loka sögunni',
   minimize: 'Minnka',
+  backToSummary: 'Aftur í samantektina',
   expand: 'Stækka',
   readFull: 'Lesa alla söguna',
   showOnMap: 'Sýna á korti',
@@ -122,23 +131,24 @@ const is: StoryStrings = {
   locationApprox: 'Staðsetning áætluð',
   eli12: 'Útskýrt fyrir 12 ára',
   eli12Back: 'Aftur í fulla útgáfu',
-  atAGlance: 'Í stuttu máli',
   sides: 'Fylkingar',
   vs: 'gegn',
   struggle: 'Viðureignin',
   outcome: 'Úrslit',
   humanCost: 'Mannfall',
   keyPeople: 'Lykilfólk',
-  humanStory: 'Mannlegi þátturinn',
+  whatHappened: 'Hvað gerðist?',
+  whoInvolved: 'Hverjir komu við sögu?',
+  sourceCount: (n) => `${n} ${isPick(n, 'heimild', 'heimildir')}`,
   whyHappened: 'Af hverju gerðist þetta?',
-  whyMatters: 'Af hverju það skiptir máli',
+  whyMatters: 'Af hverju skiptir þetta máli?',
   modernTitle: 'Ef þetta gerðist í dag',
   modernNote: 'Samlíking úr nútímanum',
-  chain: 'Atburðarásin',
+  chain: 'Hvað gerðist á undan og eftir?',
   before: 'Á undan',
   after: 'Á eftir',
   thisEvent: 'Þessi atburður',
-  seeAlso: 'Sjá einnig',
+  seeAlso: 'Tengdir atburðir',
   howSure: 'Hversu viss erum við?',
   established: 'Vel staðfest',
   openQuestions: 'Óvissuþættir',

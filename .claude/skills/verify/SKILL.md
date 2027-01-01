@@ -20,8 +20,11 @@ generated event pages and the lazy Icelandic chunk.
 
 ## Drive with Playwright
 
-Playwright is NOT a project dependency — install it in the scratchpad (`npm init -y && npm i playwright`,
-then `npx playwright install chromium` once) and run scripts from there.
+Playwright is NOT an app dependency — it lives in `scripts/e2e/` (`npm install` there, then
+`npx playwright install chromium` once). Start with the existing suites (`node e2e.mjs`,
+`regressions.mjs`, `regressions-2.mjs`, `stability.mjs`; expected failures are listed in
+`scripts/e2e/README.md`). Write one-off scripts in the scratchpad, but run them with
+`scripts/e2e/node_modules` resolvable (e.g. copy them into `scripts/e2e/` temporarily).
 
 Seed localStorage with `addInitScript`: `iceland-map-lang` ('en' | 'is'), `sagas-welcomed` ('1' hides
 the first-visit card), `battlemap-style` ('satellite' | 'summer' | 'parchment' | 'ortelius').
@@ -36,7 +39,9 @@ Selectors by region:
 - **Story** — `aside.story` (`.story--folio` | `.story--side` | `.story--sheet[data-snap=peek|half|full]`),
   title `#story-title`, Earlier/Later `.story-chrono__btn--prev|--next`, route stepper `.stepper__prev`,
   `.stepper__next` (becomes Finish), `.stepper__pos`, ribbon `.story-ribbon`, sheet handle `.sheet-handle`,
-  "Read the full story" `.story-peek-more`, follow buttons `.people__follow`.
+  stories open as a brief; "Discover the full story" is `.story-more` (wide) / `.story-peek-more`
+  (sheet) and reveals `.story-body`, whose sections fold via `#story-<id>-h` (happened, who, why,
+  matters, chain, modern, trust, sources). Follow buttons `.people__follow` are inside `who`.
 - **Timeline** — play `.tl-play` (`aria-pressed`), status `.tl-status`, era tabs `.tl-era` (wide) /
   `.tl-chip` (compact), ticks `[role=listbox] [role=option]`, brush `.tl-handle--start|--end`,
   scrubber `.tl-scrub`, expand `.tl-expand`, sheet `#tl-sheet`.

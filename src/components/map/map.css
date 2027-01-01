@@ -706,6 +706,10 @@
   transition: right var(--dur-slow) var(--ease-out), bottom var(--dur-slow) var(--ease-out),
     opacity var(--dur-base) var(--ease-out), visibility var(--dur-base);
 }
+/* Wide: clear of the year tab on the time dock's top edge. */
+.map-credits:not([data-compact]) {
+  bottom: calc(var(--inset-bottom) + var(--sp-6));
+}
 .map-credits[data-hidden] {
   opacity: 0;
   visibility: hidden;

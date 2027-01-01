@@ -15,22 +15,25 @@
   --tl-rail-h: calc(var(--tl-band-h) + var(--tl-tick-row) + var(--tl-axis-h));
 }
 
-/* ── Wide: bottom-left, stops at the folio ── */
+/* ── Wide: one row along the bottom; stops at the full-height folio ── */
 .tl-dock--wide {
+  --tl-band-h: 24px;
   left: var(--gutter);
-  right: calc(var(--inset-right) + var(--gutter));
+  right: calc(var(--dock-right, 0px) + var(--gutter));
   bottom: var(--gutter);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: var(--control) var(--tl-rail-h);
-  grid-template-areas:
-    'play eras status'
-    'rail rail rail';
+  grid-template-areas: 'play rail all';
   align-items: center;
-  column-gap: var(--sp-3);
-  row-gap: var(--sp-0_5);
-  padding: 6px var(--sp-4) var(--sp-1);
+  column-gap: var(--sp-4);
+  padding: 6px var(--sp-5) var(--sp-1) var(--sp-3);
   transition: right var(--dur-slow) var(--ease-out);
+}
+
+@media (pointer: coarse) {
+  .tl-dock--wide {
+    --tl-band-h: var(--touch);
+  }
 }
 
 /* ── Compact: full width at the bottom, safe-area aware ── */
@@ -160,39 +163,18 @@
   }
 }
 
-/* ── Era tabs (wide) ── */
-.tl-eras {
-  grid-area: eras;
-  justify-self: start;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+/* ── "19 of 55 / All eras" (wide, only while something is narrowed) ── */
+.tl-narrowed {
+  grid-area: all;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-.tl-eras::-webkit-scrollbar {
-  display: none;
-}
-.tl-eras .tl-era {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-/* ── Status ── */
 .tl-status {
-  grid-area: status;
-  justify-self: end;
   white-space: nowrap;
   font-size: var(--fs-small);
   line-height: var(--lh-small);
   color: var(--bone-400);
-}
-.tl-status__range {
-  color: var(--bone-100);
-  font-weight: 500;
-}
-@container (max-width: 620px) {
-  .tl-status {
-    display: none;
-  }
 }
 
 /* ── Era chips (compact): scroll sideways, fade only the hidden edge ── */
@@ -213,18 +195,15 @@
   flex-shrink: 0;
   scroll-snap-align: start;
 }
-.tl-chips[data-fade='end'],
-.tl-eras[data-fade='end'] {
+.tl-chips[data-fade='end'] {
   -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--sp-8)), transparent);
   mask-image: linear-gradient(to right, black calc(100% - var(--sp-8)), transparent);
 }
-.tl-chips[data-fade='start'],
-.tl-eras[data-fade='start'] {
+.tl-chips[data-fade='start'] {
   -webkit-mask-image: linear-gradient(to left, black calc(100% - var(--sp-8)), transparent);
   mask-image: linear-gradient(to left, black calc(100% - var(--sp-8)), transparent);
 }
-.tl-chips[data-fade='both'],
-.tl-eras[data-fade='both'] {
+.tl-chips[data-fade='both'] {
   -webkit-mask-image: linear-gradient(to right, transparent, black var(--sp-8), black calc(100% - var(--sp-8)), transparent);
   mask-image: linear-gradient(to right, transparent, black var(--sp-8), black calc(100% - var(--sp-8)), transparent);
 }
@@ -249,6 +228,9 @@
 .tl-bands {
   position: absolute;
   inset: 0 0 var(--tl-axis-h) 0;
+  /* Era names read over the needle; ticks beneath keep the pointer. */
+  z-index: 1;
+  pointer-events: none;
 }
 .tl-band {
   position: absolute;
@@ -263,40 +245,57 @@
 .tl-band:nth-child(even) {
   background: color-mix(in srgb, var(--bone-100) 3%, transparent);
 }
-/* The label shows "name years", drops the years when they don't fit, and
-   drops itself when the name doesn't: items that don't fit wrap onto a
-   second line that the fixed height clips away. The zero-width strut lets
-   even the name wrap off. */
-.tl-band__label {
+/* The label is the era's button. It gives up its years, then the end of its
+   name, as the band narrows. */
+.tl-band {
+  container-type: inline-size;
+}
+.tl-era {
+  pointer-events: auto;
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  column-gap: 6px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
   height: var(--tl-band-h);
-  overflow: hidden;
-  padding: 0 6px;
-  font-size: var(--fs-caption);
-  line-height: var(--tl-band-h);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-xs);
+  font-size: var(--fs-small);
   color: var(--bone-400);
   white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
-.tl-band__strut {
-  width: 0;
-  height: var(--tl-band-h);
-  margin-right: -6px;
-}
-.tl-band__name {
+.tl-era__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 600;
-  color: var(--bone-300);
+  color: var(--bone-100);
 }
-.tl-band__years {
+.tl-era__years {
+  font-size: var(--fs-caption);
   font-variant-numeric: tabular-nums lining-nums;
 }
+@container (max-width: 168px) {
+  .tl-era__years {
+    display: none;
+  }
+}
+@container (max-width: 72px) {
+  .tl-era {
+    padding: 0 var(--sp-1);
+    font-size: var(--fs-caption);
+  }
+}
+@media (hover: hover) {
+  .tl-era:hover {
+    background: color-mix(in srgb, var(--bone-100) 10%, transparent);
+  }
+}
 .tl-band[data-active] {
-  background: color-mix(in srgb, var(--brass-400) 9%, transparent);
+  background: color-mix(in srgb, var(--brass-400) 12%, transparent);
   box-shadow: inset 0 2px 0 var(--brass-500);
 }
-.tl-band[data-active] .tl-band__name {
+.tl-band[data-active] .tl-era__name {
   color: var(--brass-300);
 }
 
@@ -396,25 +395,19 @@
 }
 .tl-needle__flag {
   position: absolute;
-  top: 0;
+  /* A tab on the dock's top edge, clear of the era names. */
+  bottom: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
-  height: var(--tl-band-h);
-  padding: 0 5px;
-  border-radius: var(--r-xs);
+  padding: 0 6px;
+  border-radius: var(--r-xs) var(--r-xs) 0 0;
   background: var(--brass-400);
   color: var(--basalt-950);
   font-size: var(--fs-caption);
-  line-height: var(--tl-band-h);
+  line-height: var(--lh-small);
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
-  /* The flag sits in the band-label row; the band label it would cut
-     through is hidden (Rail marks it data-covered). */
-  z-index: 1;
-}
-.tl-band[data-covered] .tl-band__label {
-  visibility: hidden;
 }
 
 /* ── Axis: baseline, century marks, end years; press anywhere on it to move
@@ -543,13 +536,12 @@
   bottom: calc(100% + var(--tl-tick-row) - 6px);
   left: 50%;
   transform: translateX(-50%);
-  height: var(--tl-band-h);
   padding: 0 5px;
   border-radius: var(--r-xs);
   background: var(--basalt-700);
   color: var(--bone-100);
   font-size: var(--fs-caption);
-  line-height: var(--tl-band-h);
+  line-height: var(--lh-small);
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;

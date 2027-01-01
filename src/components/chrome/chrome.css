@@ -98,7 +98,7 @@
 
 /* Responsive collapse: labels go before anything gets cramped. */
 @media (max-width: 1279px) {
-  .chrome-cluster__about .chrome-label {
+  .chrome-cluster__surprise .chrome-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -106,7 +106,7 @@
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  .chrome-cluster__about {
+  .chrome-cluster__surprise {
     width: var(--control);
     padding: 0;
   }
@@ -1017,7 +1017,7 @@
   width: 360px;
   max-height: calc(100dvh - var(--inset-top) - var(--inset-bottom) - var(--sp-8));
   overflow: auto;
-  padding: var(--sp-5) var(--sp-5) var(--sp-3);
+  padding: var(--sp-5);
   border-radius: var(--r-lg);
   box-shadow: var(--e3);
   animation: chrome-welcome-in var(--dur-slow) var(--ease-out) 300ms both;
@@ -1033,13 +1033,8 @@
   top: var(--sp-2);
   right: var(--sp-2);
 }
-.chrome-welcome__eyebrow {
-  padding-right: var(--sp-10);
-  color: var(--oxblood);
-}
 .chrome-welcome__title {
-  margin-top: var(--sp-2);
-  padding-right: var(--sp-4);
+  padding-right: var(--sp-8);
   font-family: var(--font-display);
   font-weight: 600;
   font-size: var(--fs-title);
@@ -1081,27 +1076,13 @@
   font-weight: 400;
 }
 .chrome-welcome__more {
-  display: grid;
-  gap: calc(var(--sp-1) + var(--sp-0_5));
-  margin-top: var(--sp-2);
-}
-.chrome-welcome__more .ui-btn {
-  justify-content: flex-start;
-}
-.chrome-welcome__foot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--sp-2);
   margin-top: var(--sp-2);
 }
-.chrome-welcome__or {
-  font-size: var(--fs-small);
-  font-style: italic;
-  color: var(--ink-500);
-}
-.chrome-welcome__foot .ui-btn {
-  margin-right: calc(-1 * var(--sp-2));
+.chrome-welcome__more .ui-btn {
+  flex: 1 1 auto;
 }
 
 /* Compact: full width above the dock, a little tighter. */
@@ -1118,7 +1099,7 @@
   width: auto;
   max-width: 480px;
   margin: 0 auto;
-  padding: var(--sp-4) var(--sp-4) var(--sp-2);
+  padding: var(--sp-4);
 }
 .chrome-welcome.is-compact .chrome-welcome__title {
   font-size: var(--fs-heading);
@@ -1127,13 +1108,6 @@
 .chrome-welcome.is-compact .chrome-welcome__start {
   margin-top: var(--sp-3);
 }
-.chrome-welcome.is-compact .chrome-welcome__more {
-  display: flex;
-  flex-wrap: wrap;
-}
-.chrome-welcome.is-compact .chrome-welcome__more .ui-btn {
-  flex: 1 1 auto;
-}
 /* Landscape phones: keep the island visible — hug the left edge. */
 .chrome-welcome.is-short {
   left: max(var(--sp-2), env(safe-area-inset-left));
@@ -1141,28 +1115,23 @@
   width: min(380px, 52vw);
   margin: 0;
 }
-@media (max-height: 700px) {
-  .chrome-welcome.is-compact .chrome-welcome__eyebrow,
-  .chrome-welcome.is-compact .chrome-welcome__or {
+@media (max-height: 600px) {
+  /* Small phones: title and the ways in — the ✕ still dismisses. */
+  .chrome-welcome.is-compact :is(.chrome-welcome__body, .chrome-welcome__explore) {
     display: none;
-  }
-  .chrome-welcome.is-compact .chrome-welcome__title {
-    margin-top: 0;
-    padding-right: var(--sp-10);
-  }
-  .chrome-welcome.is-compact .chrome-welcome__foot {
-    justify-content: flex-end;
   }
 }
-@media (max-height: 600px) {
-  /* Small phones: title and the three ways in — the ✕ still dismisses. */
-  .chrome-welcome.is-compact .chrome-welcome__body,
-  .chrome-welcome.is-compact .chrome-welcome__foot {
-    display: none;
-  }
-  .chrome-welcome.is-compact {
-    padding-bottom: var(--sp-4);
-  }
+
+/* ════════════ "Surprise me" on the phone overview ════════════ */
+.chrome-surprise {
+  position: fixed;
+  z-index: var(--z-chrome);
+  left: 50%;
+  bottom: calc(var(--dock-h, 0px) + var(--sp-4));
+  transform: translateX(-50%);
+  min-height: var(--touch);
+  padding-inline: var(--sp-5);
+  border-radius: var(--r-round);
 }
 
 /* ════════════ Missing-link toast ════════════ */

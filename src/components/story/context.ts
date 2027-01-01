@@ -24,6 +24,14 @@ export interface StepControl {
   run: () => void;
 }
 
+/** How much of the story is showing. `brief`: what it is, when, where, a
+ *  summary and the caveats that matter. `full`: everything, in sections —
+ *  only ever because the visitor asked for it. */
+export type Depth = 'brief' | 'full';
+
+/** The collapsible sections of the full story. */
+export type SectionId = 'happened' | 'who' | 'why' | 'matters' | 'chain' | 'modern' | 'trust' | 'sources';
+
 export interface StoryController {
   event: ConflictEvent;
   finished: FinishedRoute | null;
@@ -34,6 +42,12 @@ export interface StoryController {
   /** The selection came from the visitor's own hand (not autoplay, a route
    *  step or page load) — shells expand themselves for it. */
   userOpened: boolean;
+  /** Wide shells only — the bottom sheet's depth follows its height. */
+  depth: Depth;
+  setDepth: (d: Depth) => void;
+  /** Which sections are unfolded: a reading preference, kept between stories. */
+  openSections: ReadonlySet<SectionId>;
+  toggleSection: (id: SectionId) => void;
   eli12: boolean;
   setEli12: (on: boolean) => void;
   /** Close the story; also pauses autoplay / leaves a route, since those
@@ -50,7 +64,7 @@ export interface StoryController {
   restartPerson: (key: string, firstId: string) => void;
   prev: StepControl;
   next: StepControl;
-  /** Scroll the trust section into view and focus its heading. */
+  /** Open the full story at "How sure are we?" and focus its heading. */
   jumpToTrust: () => void;
 }
 
@@ -65,4 +79,4 @@ export function useStory(): StoryController {
 /** Present only inside the bottom sheet: lets the peek view's
  *  "Read the full story" (and jumps deeper into the article) open it fully
  *  first — below full, the sheet's content doesn't scroll. */
-export const SheetContext = createContext<{ expand: (focusHeading?: boolean) => void } | null>(null);
+export const SheetContext = createContext<{ depth: Depth; expand: (focusHeading?: boolean) => void } | null>(null);

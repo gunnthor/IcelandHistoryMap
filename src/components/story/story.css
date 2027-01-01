@@ -31,6 +31,11 @@
   box-shadow: var(--e-folio), var(--e3);
   animation: story-slide-in var(--dur-slow) var(--ease-out);
 }
+/* The brief: a card only as tall as it needs, above the time dock. */
+.story--folio.is-brief {
+  bottom: auto;
+  max-height: calc(100dvh - var(--gutter) - var(--chrome-h) - var(--sp-3) - var(--dock-h, 0px) - var(--sp-3));
+}
 .story--folio.is-min {
   bottom: auto;
   border-top: 3px solid var(--pigment);
@@ -299,6 +304,72 @@
   }
 }
 
+/* The way from the brief into the full story: outside the scroller, so it's
+   on screen however short the window is. */
+.story-cta {
+  position: relative;
+  flex-shrink: 0;
+  padding: var(--sp-3) var(--story-pad) var(--sp-4);
+}
+/* When the summary scrolls, its last line fades out instead of being cut. */
+.story-cta::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--sp-5);
+  background: linear-gradient(to top, var(--vellum-50), transparent);
+  pointer-events: none;
+}
+.story-cta .story-more {
+  width: 100%;
+  min-height: var(--touch);
+}
+.is-brief .masthead {
+  margin-bottom: var(--sp-4);
+}
+.is-brief .story-article {
+  padding-bottom: var(--sp-5);
+}
+@media (max-height: 800px) {
+  /* Short windows: the summary matters more than the arrival line. */
+  .is-brief .story-deeplink {
+    display: none;
+  }
+}
+/* Landscape phones: everything but the essentials steps aside, so the
+   summary is on the first screen. */
+.story--side.is-brief .masthead__alt {
+  display: none;
+}
+.story--side.is-brief .masthead {
+  margin-bottom: var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom-width: 2px;
+}
+.story--side.is-brief .masthead__where,
+.story--side.is-brief .masthead__certainty {
+  margin-top: var(--sp-1);
+}
+.story--side.is-brief .story-article {
+  padding-top: var(--sp-3);
+}
+.story--side.is-brief .story-cta {
+  padding-block: var(--sp-1) var(--sp-2);
+}
+.story--side .story-foot {
+  padding-block: var(--sp-0_5);
+}
+.story--side .story-chrono__name {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.story-chrono__when {
+  white-space: nowrap;
+}
+
 /* ── Masthead ── */
 .masthead {
   padding-bottom: var(--sp-4);
@@ -401,6 +472,17 @@
   color: var(--ink-700);
   text-align: left;
 }
+.masthead__certainty {
+  position: relative;
+}
+@media (pointer: coarse) {
+  /* A 44px target without a 44px line. */
+  .masthead__certainty::before {
+    content: '';
+    position: absolute;
+    inset: -8px 0;
+  }
+}
 .masthead__certainty .ui-pips,
 .masthead__conf {
   color: var(--ink-900);
@@ -466,7 +548,71 @@
 }
 
 /* ── Sections ── */
+.story-body {
+  margin-top: var(--sp-6);
+  border-top: 1px solid var(--vellum-300);
+}
 .story-section {
+  border-bottom: 1px solid var(--vellum-300);
+  scroll-margin-top: var(--sp-2);
+}
+.endcard .story-section {
+  margin-top: var(--sp-8);
+  border-bottom: 0;
+}
+.story-fold__btn {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--sp-3) 0;
+  border-radius: var(--r-xs);
+  color: var(--ink-900);
+  text-align: left;
+}
+.story-fold__text {
+  flex: 1;
+  min-width: 0;
+}
+.story-fold__title {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-subtitle);
+  line-height: var(--lh-subtitle);
+}
+.story-fold__hint {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  line-height: var(--lh-small);
+  color: var(--ink-500);
+}
+.story-fold__chev {
+  flex-shrink: 0;
+  color: var(--ink-500);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+[aria-expanded='true'] > .story-fold__chev {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .story-fold__btn:hover :is(.story-fold__title, .story-fold__chev) {
+    color: var(--oxblood);
+  }
+}
+.story-fold__body {
+  padding-bottom: var(--sp-5);
+  animation: story-fade var(--dur-base) var(--ease-out);
+}
+.story-fold__body[hidden] {
+  display: none;
+}
+.story-related {
   margin-top: var(--sp-8);
 }
 .story-h3 {
@@ -493,13 +639,7 @@
   color: var(--ink-500);
 }
 
-/* At a glance: a ledger, not a box */
-.glance .story-h3 {
-  margin-bottom: 0;
-}
-.glance .story-h3::after {
-  display: none;
-}
+/* Sides, outcome, people: a ledger, not a box */
 .ledger__row {
   display: grid;
   grid-template-columns: 7.5rem 1fr;
@@ -507,9 +647,15 @@
   padding: var(--sp-3) 0;
   border-bottom: 1px solid var(--vellum-200);
 }
+.ledger__row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
 .ledger__row:first-child {
-  margin-top: var(--sp-2);
-  border-top: 1px solid var(--vellum-300);
+  padding-top: 0;
+}
+.prose > .story-fold__body > p + .ledger {
+  margin-top: var(--sp-4);
 }
 .ledger dt {
   padding-top: var(--sp-1);
@@ -834,9 +980,7 @@
   color: var(--ink-700);
 }
 .colophon {
-  margin-top: var(--sp-8);
-  padding-top: var(--sp-4);
-  border-top: 1px solid var(--vellum-200);
+  margin-top: var(--sp-6);
   font-size: var(--fs-small);
   line-height: var(--lh-small);
   color: var(--ink-500);
@@ -916,13 +1060,10 @@
   font-size: var(--fs-small);
   line-height: var(--lh-small);
   font-weight: 600;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-}
-.story-chrono__year {
-  font-weight: 400;
-  color: var(--ink-500);
 }
 
 .stepper {
@@ -1213,14 +1354,12 @@
   padding-bottom: max(var(--sp-2), calc(env(safe-area-inset-bottom, 0px) - var(--dock-h, 0px)));
 }
 
-/* Peek: a placard — title, the opening lines, "Read the full story". */
+/* Peek: the brief — title, when and where, how sure we are, the opening
+   lines, "Discover the full story". */
 .story--sheet[data-layout='peek'] :is(
     .masthead__alt,
-    .masthead__where,
-    .masthead__certainty,
     .lede__eli12,
-    .lede__caveat-desc,
-    .story-body
+    .lede__caveat-desc
   ) {
   display: none;
 }
@@ -1232,6 +1371,9 @@
   padding-bottom: 0;
   margin-bottom: var(--sp-2);
   border-bottom: 0;
+}
+.story--sheet[data-layout='peek'] :is(.masthead__where, .masthead__certainty) {
+  margin-top: var(--sp-1);
 }
 .story--sheet[data-layout='peek'] .masthead__title {
   display: -webkit-box;
@@ -1283,6 +1425,10 @@
 @media (max-height: 600px) {
   .story--sheet[data-layout='peek'] .lede__text {
     -webkit-line-clamp: 1;
+  }
+  /* …and none on a route, where the ribbon needs the room. */
+  .story--sheet[data-layout='peek'] .sheet-head:has(.story-ribbon) ~ .story-scroll .lede__text {
+    display: none;
   }
 }
 

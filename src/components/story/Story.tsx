@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { SelectSource, useExplorer } from '../../state/explorer';
 import { useCoarsePointer, useIsShort, useLayoutMode, prefersReducedMotion } from '../../state/layout';
+import { useEscape } from '../../state/escape';
 import { useI18n } from '../../i18n';
-import { FinishedRoute, StepControl, StoryContext, StoryController } from './context';
+import { Depth, FinishedRoute, SectionId, StepControl, StoryContext, StoryController } from './context';
 import { eventUrl, shortDate } from './format';
 import { Folio } from './Folio';
 import { restoreFocus } from '../ui';
@@ -20,6 +22,10 @@ import './story.css';
 /** Selections the visitor made themselves. These move focus to the story
  *  heading; autoplay, route steps and page loads never steal focus. */
 const USER_SOURCES = new Set<SelectSource>(['map', 'timeline', 'search', 'story', 'keyboard']);
+
+/** Moving on from inside a story (or along a route) keeps the depth you were
+ *  reading at; anything picked from the map, timeline or search starts brief. */
+const KEEPS_DEPTH = new Set<SelectSource>(['story', 'route', 'keyboard']);
 
 const TITLE_ID = 'story-title';
 
@@ -45,8 +51,39 @@ export function Story() {
   // The reading level is a preference, not a per-event toggle: it holds
   // while you move between stories.
   const [eli12, setEli12] = useState(false);
+  const [openSections, setOpenSections] = useState<ReadonlySet<SectionId>>(() => new Set<SectionId>(['happened', 'why']));
   const [finished, setFinished] = useState<FinishedRoute | null>(null);
+
+  // Adjusted while rendering, not in an effect, so a new story never paints
+  // one frame at the previous story's depth.
+  const [depth, setDepthState] = useState<Depth>('brief');
+  const [depthFor, setDepthFor] = useState(id);
+  if (depthFor !== id) {
+    setDepthFor(id);
+    if (!id || !source || !KEEPS_DEPTH.has(source)) setDepthState('brief');
+  }
   const [copied, setCopied] = useState(false);
+
+  const setDepth = useCallback(
+    (d: Depth) => {
+      // Asking for more is a sign you want to read: stop the slideshow.
+      if (d === 'full' && x.state.playing) x.pause();
+      setDepthState(d);
+      if (d === 'brief') scrollRef.current?.scrollTo({ top: 0 });
+      // The button that asked is gone; keep focus somewhere real.
+      requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
+    },
+    [x],
+  );
+  useEscape(() => setDepth('brief'), mode === 'wide' && !!id && depth === 'full' && !finished);
+
+  const toggleSection = useCallback((s: SectionId) => {
+    setOpenSections((cur) => {
+      const next = new Set(cur);
+      if (!next.delete(s)) next.add(s);
+      return next;
+    });
+  }, []);
 
   // ── Remember what opened the story, to hand focus back on close ──
   // Runs before any child focuses anything (layout effects precede passive
@@ -164,10 +201,15 @@ export function Story() {
   );
 
   const jumpToTrust = useCallback(() => {
+    // Unfold it first — it may not be in the document yet.
+    flushSync(() => {
+      setDepthState('full');
+      setOpenSections((cur) => new Set(cur).add('trust'));
+    });
     const target = scrollRef.current?.querySelector<HTMLElement>('#story-trust');
     if (!target) return;
     target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    target.querySelector<HTMLElement>('h3')?.focus({ preventScroll: true });
+    target.querySelector<HTMLElement>('h3 button')?.focus({ preventScroll: true });
   }, []);
 
   // ── The two step controls ──
@@ -217,6 +259,10 @@ export function Story() {
             headingRef,
             scrollRef,
             userOpened,
+            depth,
+            setDepth,
+            openSections,
+            toggleSection,
             eli12,
             setEli12,
             close,
@@ -230,7 +276,7 @@ export function Story() {
             jumpToTrust,
           }
         : null,
-    [selected, finished, userOpened, eli12, close, share, copied, finish, restartPerson, steps, jumpToTrust],
+    [selected, finished, userOpened, depth, setDepth, openSections, toggleSection, eli12, close, share, copied, finish, restartPerson, steps, jumpToTrust],
   );
 
   if (!ctl) return null;
