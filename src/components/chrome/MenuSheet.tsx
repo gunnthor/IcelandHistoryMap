@@ -61,6 +61,24 @@ export function MenuSheet({ open, onClose, onFilters }: { open: boolean; onClose
           <button
             type="button"
             role="switch"
+            aria-checked={x.state.showLimits}
+            className="chrome-menu__row chrome-menu__switch"
+            onClick={() => {
+              x.setShowLimits(!x.state.showLimits);
+              // Out of the way, so the lines are what you see.
+              if (!x.state.showLimits) onClose();
+            }}
+          >
+            <Icon name="fit" size={20} />
+            <span className="chrome-menu__row-label">
+              {t.map.limits.title}
+              <span className="chrome-menu__row-hint">{t.map.limits.layerHint}</span>
+            </span>
+            <span className="ui-switch" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            role="switch"
             aria-checked={x.state.showClans}
             className="chrome-menu__row chrome-menu__switch"
             onClick={() => x.setShowClans(!x.state.showClans)}

@@ -33,7 +33,8 @@ Selectors by region:
 - **Map** — event markers `.ev-marker.leaflet-interactive[data-key="<event-id>"]` (`aria-pressed`,
   `.is-selected`; clustered members stay in the DOM with `.is-hidden`). Cluster badges `.cl-marker`.
   Controls: `button[aria-label="Show all of Iceland"|"Zoom in"|"Zoom out"|"Layers"]`; style cards
-  `.map-style-card[role=radio]`; clan switch `.map-layers__switch[role=switch]`; legend rows
+  `.map-style-card[role=radio]`; layer switches `.map-layers__switch[role=switch]` (fishing limits, then clans); limit lines
+  `.map-limit.is-now`, year buttons `.limits__year[role=radio]`, its own card `.map-limits`; legend rows
   `.map-legend__row`; place/seat cards `.map-card`; clan seats `.seat-marker`; 1590 plate
   `.leaflet-image-layer`.
 - **Story** — `aside.story` (`.story--folio` | `.story--side` | `.story--sheet[data-snap=peek|half|full]`),

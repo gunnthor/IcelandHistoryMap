@@ -1,3 +1,4 @@
+import type { LimitYear } from '../../data/fishingLimits';
 import { enPick, isPick } from './plural';
 
 // The map stage: styles, layers, clan strongholds, clusters, controls.
@@ -37,6 +38,22 @@ export interface MapStrings {
   creditRelief: string;
   creditOrtelius: string;
   creditGlaciers: string;
+  creditLimits: string;
+  /** The fishing-limits layer and its year-by-year stepper. */
+  limits: {
+    title: string;
+    layerHint: string;
+    hide: string;
+    /** On a button under the year: "200 mi". */
+    short: (miles: number) => string;
+    /** In words: "200 nautical miles". */
+    size: (miles: number) => string;
+    /** `area`: the sea inside, against Iceland's land area (102,000 km²). */
+    steps: Record<LimitYear, { area: string; text: string }>;
+    note: string;
+    /** From the Royalist story to the Cod Wars. */
+    seeGrowth: string;
+  };
   emptyTitle: string;
   emptyBody: string;
   resetBtn: string;
@@ -77,6 +94,38 @@ const en: MapStrings = {
   creditRelief: 'Tiles © Esri — Esri, USGS, NOAA, NASA, CGIAR and the GIS user community',
   creditOrtelius: '“Islandia”, Abraham Ortelius (c. 1590) — public domain, via Wikimedia Commons',
   creditGlaciers: 'Glaciers © OpenStreetMap contributors',
+  creditLimits: '200-mile zone: Marine Regions (VLIZ), CC BY 4.0',
+  limits: {
+    title: 'Iceland’s fishing limits',
+    layerHint: 'How they grew from 3 to 200 miles, 1901–1975',
+    hide: 'Hide the fishing limits',
+    short: (mi) => `${mi} mi`,
+    size: (mi) => `${mi} nautical miles`,
+    steps: {
+      1901: {
+        area: 'about a fifth of Iceland’s size',
+        text: 'Denmark settles for three miles in a deal with Britain. Wide bays like Faxaflói stay open to trawlers.',
+      },
+      1952: {
+        area: 'almost half of Iceland’s size',
+        text: 'Iceland draws its line straight across the bays. Icelandic ships are banned from landing fish in Britain.',
+      },
+      1958: {
+        area: 'about 70% of Iceland’s size',
+        text: 'The first Cod War: Britain sends warships to protect its trawlers.',
+      },
+      1972: {
+        area: 'about twice Iceland’s size',
+        text: 'The second Cod War: Icelandic patrol ships start cutting the trawlers’ nets loose.',
+      },
+      1975: {
+        area: 'over seven times Iceland’s size',
+        text: 'The third and last Cod War ends with an agreement on 1 June 1976.',
+      },
+    },
+    note: 'The lines are approximate, drawn from published baselines. The 200-mile line is today’s zone.',
+    seeGrowth: 'See how the limits grew',
+  },
   emptyTitle: 'Nothing matches',
   emptyBody: 'Widen the years or clear the filters.',
   resetBtn: 'Clear filters',
@@ -118,6 +167,38 @@ const is: MapStrings = {
   creditRelief: 'Kortagrunnur © Esri — Esri, USGS, NOAA, NASA, CGIAR og GIS-samfélagið',
   creditOrtelius: '„Islandia“, Abraham Ortelius (um 1590) — almenningseign, af Wikimedia Commons',
   creditGlaciers: 'Jöklar © OpenStreetMap-framlagsaðilar',
+  creditLimits: '200 mílur: Marine Regions (VLIZ), CC BY 4.0',
+  limits: {
+    title: 'Fiskveiðilögsaga Íslands',
+    layerHint: 'Úr 3 mílum í 200, 1901–1975',
+    hide: 'Fela fiskveiðilögsöguna',
+    short: (mi) => `${mi} mílur`,
+    size: (mi) => `${mi} sjómílur`,
+    steps: {
+      1901: {
+        area: 'um fimmtungur af stærð Íslands',
+        text: 'Danir semja við Breta um þrjár mílur. Breiðir flóar eins og Faxaflói standa togurum áfram opnir.',
+      },
+      1952: {
+        area: 'tæplega hálf stærð Íslands',
+        text: 'Ísland dregur línuna þvert fyrir flóa og firði. Löndunarbann er sett á íslensk skip í Bretlandi.',
+      },
+      1958: {
+        area: 'um 70% af stærð Íslands',
+        text: 'Fyrsta þorskastríðið: Bretar senda herskip til að verja togarana sína.',
+      },
+      1972: {
+        area: 'um tvöföld stærð Íslands',
+        text: 'Annað þorskastríðið: varðskipin byrja að klippa vörpurnar aftan úr togurunum.',
+      },
+      1975: {
+        area: 'rúmlega sjöföld stærð Íslands',
+        text: 'Þriðja og síðasta þorskastríðinu lýkur með samningi 1. júní 1976.',
+      },
+    },
+    note: 'Línurnar eru nálgun, dregnar eftir birtum grunnlínum. 200 mílna línan sýnir lögsöguna eins og hún er í dag.',
+    seeGrowth: 'Sjá hvernig lögsagan stækkaði',
+  },
   emptyTitle: 'Ekkert passar',
   emptyBody: 'Víkkaðu ártalsbilið eða hreinsaðu síurnar.',
   resetBtn: 'Hreinsa síur',

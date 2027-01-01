@@ -26,6 +26,7 @@ preview: `BASE=https://<preview-url> node e2e.mjs`.
 | `regressions.mjs` | QA round-1 findings: phone search matches visible after "Show N events", eras close an out-of-era story and frame the era, closing returns to the overview, Back closes the story | `shots/repro/` |
 | `regressions-2.mjs` | QA round-2 findings: deep-link close, landscape first visit, the 320px route peek, the `#event=bogus` toast, timeline year flag vs band labels, route-end framing, place names, `/event/<id>/` URLs, "Where next?" after follow-a-person | `shots/r2/` |
 | `stability.mjs` | Per-frame checks a screenshot can't make: the phone welcome card holds one height; a route on a 320px phone opens with stop 1 above the sheet | `shots/stability/` |
+| `limits.mjs` | The fishing limits: the Cod Wars story at six sizes (plays through, line fits the visible map, button above the dock), stopping the run, the layer switch, returning to the normal view, reduced motion | `shots/limits/` |
 | `share-card.ts` | Not a check — renders `public/og-image.png` (see below) | — |
 
 **Expected failures (2026-10-31):**

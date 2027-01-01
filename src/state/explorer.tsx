@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { ConflictEvent, Confidence, EventType, FilterState } from '../types';
 import { events as baseEvents } from '../data/events';
+import { LIMITS, LIMITS_EVENT_ID } from '../data/fishingLimits';
 import { TOURS, Tour, resolveTourEvents } from '../data/tours';
 import { ERAS, Era, clampRange, getYearBounds } from '../utils/eventConfig';
 import { normalizeForSearch } from '../utils/text';
@@ -61,6 +62,11 @@ interface State {
   filters: FilterState;
   search: string;
   showClans: boolean;
+  /** The fishing-limits layer, switched on by hand. The Cod Wars story shows
+   *  it regardless — read `limitsOn` for "is it on the map". */
+  showLimits: boolean;
+  /** Which limit is current (index into LIMITS). */
+  limitStep: number;
   route: Route | null;
   /** Index of the last route stop the visitor was on. Kept separately from
    *  the selection so clicking an off-route marker mid-route doesn't lose
@@ -92,6 +98,8 @@ type Action =
   | { type: 'resetFilters' }
   | { type: 'era'; era: Era | null }
   | { type: 'clans'; show: boolean }
+  | { type: 'limits'; show: boolean }
+  | { type: 'limitStep'; step: number }
   | { type: 'startRoute'; route: Route; stops: string[]; at: number }
   | { type: 'routeTo'; index: number; id: string }
   | { type: 'exitRoute' }
@@ -129,6 +137,8 @@ function init(): State {
     filters: INITIAL_FILTERS,
     search: '',
     showClans: false,
+    showLimits: false,
+    limitStep: LIMITS.length - 1,
     route: null,
     routeCursor: 0,
     playing: false,
@@ -161,7 +171,7 @@ function reducer(s: State, a: Action): State {
     case 'search':
       return { ...s, search: a.q, welcome: a.q ? false : s.welcome };
     case 'resetFilters':
-      return { ...s, filters: INITIAL_FILTERS, search: '', showClans: false };
+      return { ...s, filters: INITIAL_FILTERS, search: '', showClans: false, showLimits: false };
     case 'era':
       return {
         ...s,
@@ -170,6 +180,10 @@ function reducer(s: State, a: Action): State {
       };
     case 'clans':
       return { ...s, showClans: a.show };
+    case 'limits':
+      return { ...s, showLimits: a.show, welcome: a.show ? false : s.welcome };
+    case 'limitStep':
+      return s.limitStep === a.step ? s : { ...s, limitStep: a.step };
     case 'startRoute':
       // A route replaces autoplay and clears filters so every stop is visible.
       return {
@@ -183,6 +197,7 @@ function reducer(s: State, a: Action): State {
         filters: INITIAL_FILTERS,
         search: '',
         showClans: false,
+        showLimits: false,
         welcome: false,
         cameFromLink: false,
       };
@@ -268,6 +283,8 @@ export interface Explorer {
   eras: Era[];
   activeEraId: string | null;
   filtersActive: boolean;
+  /** The fishing limits are on the map: the layer, or the Cod Wars story. */
+  limitsOn: boolean;
   route: ResolvedRoute | null;
   /** Index of the selection within the route, or -1 when off-route. */
   routeIndex: number;
@@ -288,6 +305,8 @@ export interface Explorer {
   resetFilters: () => void;
   selectEra: (eraId: string | null) => void;
   setShowClans: (show: boolean) => void;
+  setShowLimits: (show: boolean) => void;
+  setLimitStep: (step: number) => void;
   startTour: (tourId: string) => void;
   followPerson: (key: string) => void;
   stepRoute: (delta: 1 | -1) => void;
@@ -407,6 +426,8 @@ export function ExplorerProvider({ children, announcer }: { children: ReactNode;
     filters.yearRange[1] !== MAX_YEAR ||
     q !== '';
 
+  const limitsOn = state.showLimits || state.selectedId === LIMITS_EVENT_ID;
+
   // ── Actions ──
   // Latest values for stable callbacks.
   const live = useRef({ state, route, events, byId, playlist, earlier, later, filtered, eras, t });
@@ -459,6 +480,8 @@ export function ExplorerProvider({ children, announcer }: { children: ReactNode;
           dispatch({ type: 'select', id: null, source: 'timeline' });
       },
       setShowClans: (show: boolean) => dispatch({ type: 'clans', show }),
+      setShowLimits: (show: boolean) => dispatch({ type: 'limits', show }),
+      setLimitStep: (step: number) => dispatch({ type: 'limitStep', step }),
       startTour: (tourId: string) => {
         const tour = TOURS.find((x) => x.id === tourId);
         if (tour) startRoute({ kind: 'tour', id: tourId }, resolveTourEvents(tour, live.current.events));
@@ -622,13 +645,14 @@ export function ExplorerProvider({ children, announcer }: { children: ReactNode;
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  // ── Escape, base layer: pause → leave the route → close the story ──
+  // ── Escape, base layer: pause → leave the route → close the story → limits off ──
   useEscape(
     () => {
       const s = live.current.state;
       if (s.playing) dispatch({ type: 'playing', on: false });
       else if (s.route) dispatch({ type: 'exitRoute' });
       else if (s.selectedId) dispatch({ type: 'select', id: null, source: 'keyboard' });
+      else if (s.showLimits) dispatch({ type: 'limits', show: false });
     },
     true,
     true,
@@ -678,6 +702,7 @@ export function ExplorerProvider({ children, announcer }: { children: ReactNode;
       eras,
       activeEraId,
       filtersActive,
+      limitsOn,
       route,
       routeIndex,
       playlist,
@@ -698,6 +723,7 @@ export function ExplorerProvider({ children, announcer }: { children: ReactNode;
       eras,
       activeEraId,
       filtersActive,
+      limitsOn,
       route,
       routeIndex,
       playlist,

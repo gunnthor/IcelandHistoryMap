@@ -212,6 +212,11 @@ popover 40 · scrim 50 · modal 60 (native `<dialog>` top layer) · toast 70.
 - **Controls**: right edge of the visible map — Fit Iceland, zoom ± (hidden on coarse pointers),
   Layers popover: map style as 4 thumbnail radio cards, "Clan strongholds (1200s)" switch, and when
   on, the clan legend (rows: shield swatch, name, battle count; click traces).
+- **Fishing limits** (`Limits.tsx`): five lines, 1901–1975. Brass with a light wash = the current
+  one; lines already passed are vellum hairlines. Shown by the Cod Wars story, where the year stepper
+  sits above the summary, or by the Layers switch, where it gets its own card. Plays through once in
+  under 5 s, stops when a year is chosen, and starts at 1975 under reduced motion. While it's on, the
+  camera may zoom and pan further out (`setRange` in `camera.ts`).
 - **Clan layer**: seats as shield markers below events; traces draw arcs in clan colour over a
   vellum casing, fit to the trace, collapse the legend to "Tracing Sturlungar ✕". Sturlungar colour
   lightened (≈ `#3e5ba9`) to show over dark sea.

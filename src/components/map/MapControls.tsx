@@ -131,6 +131,14 @@ export function MapControls({
       >
         <LayersPanel
           tracing={tracing}
+          onLimits={(on) => {
+            x.setShowLimits(on);
+            // Close so the lines are visible; their card has its own way out.
+            if (on) {
+              close();
+              layersRef.current?.focus();
+            }
+          }}
           onTrace={(c) => {
             onTrace(c);
             // Close so the trace is visible; the chip says what's on.
@@ -153,10 +161,12 @@ export function MapControls({
 function LayersPanel({
   tracing,
   onTrace,
+  onLimits,
   maxHeight,
 }: {
   tracing: ClanId | null;
   onTrace: (c: ClanId | null) => void;
+  onLimits: (on: boolean) => void;
   maxHeight?: number;
 }) {
   const { t } = useI18n();
@@ -201,6 +211,20 @@ function LayersPanel({
       </div>
 
       <div className="map-layers__sep" />
+
+      <button
+        type="button"
+        role="switch"
+        aria-checked={x.state.showLimits}
+        className="map-layers__switch"
+        onClick={() => onLimits(!x.state.showLimits)}
+      >
+        <span className="map-layers__switch-text">
+          <span className="map-layers__switch-label">{t.map.limits.title}</span>
+          <span className="map-layers__hint">{t.map.limits.layerHint}</span>
+        </span>
+        <span className="ui-switch" aria-hidden="true" />
+      </button>
 
       <button
         type="button"

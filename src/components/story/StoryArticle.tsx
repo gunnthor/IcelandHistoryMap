@@ -1,6 +1,8 @@
 import { ReactNode, useContext } from 'react';
 import { ConflictEvent, UncertaintyFlag } from '../../types';
 import { useExplorer } from '../../state/explorer';
+import { LIMITS_EVENT_ID } from '../../data/fishingLimits';
+import { LimitsStepper } from '../map/Limits';
 import { PEOPLE, cleanPersonName, followableAt } from '../../state/people';
 import { useI18n } from '../../i18n';
 import { Button, Pips } from '../ui';
@@ -179,8 +181,10 @@ function Masthead({ e }: { e: ConflictEvent }) {
 
 function Lede({ e }: { e: ConflictEvent }) {
   const { t } = useI18n();
+  const x = useExplorer();
   const ctl = useStory();
   const sheet = useContext(SheetContext);
+  const depth = sheet?.depth ?? ctl.depth;
   const legendary = e.uncertaintyFlags?.includes('legendary');
   return (
     <div className="lede">
@@ -193,6 +197,8 @@ function Lede({ e }: { e: ConflictEvent }) {
           </span>
         </p>
       )}
+      {/* First, so the brief shows it whole beside the map it drives. */}
+      {e.id === LIMITS_EVENT_ID && <LimitsStepper note={depth === 'full'} />}
       <p className="lede__text" key={ctl.eli12 ? 'eli12' : 'full'}>
         {ctl.eli12 ? e.eli12 : e.summary}
       </p>
@@ -205,6 +211,17 @@ function Lede({ e }: { e: ConflictEvent }) {
       >
         {ctl.eli12 ? t.story.eli12Back : t.story.eli12}
       </Button>
+      {e.id === 'dyrafjordur-royalist-1899' && (
+        <Button
+          variant="secondary"
+          size="sm"
+          iconEnd="arrow-right"
+          className="lede__limits"
+          onClick={() => x.select(LIMITS_EVENT_ID, 'story')}
+        >
+          {t.map.limits.seeGrowth}
+        </Button>
+      )}
       {sheet && (
         <Button variant="primary" iconEnd="chevron-up" className="story-peek-more" onClick={() => sheet.expand()}>
           {t.story.readFull}

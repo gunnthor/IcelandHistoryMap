@@ -2859,6 +2859,27 @@ export const events: ConflictEvent[] = [
         title: 'Wikipedia: Cod Wars',
         url: 'https://en.wikipedia.org/wiki/Cod_Wars',
       },
+      {
+        title: 'Landhelgisgæslan: Þorskastríðin — history of the fishing disputes (in Icelandic)',
+        url: 'https://www.lhg.is/media/frettir/LHG-Yfirlitsritid.pdf',
+      },
+      {
+        title: 'Regulations concerning the fishery limits off Iceland, 15 July 1975 (FAOLEX)',
+        url: 'https://faolex.fao.org/docs/pdf/ice1319.pdf',
+      },
+      {
+        title: 'Limits in the Seas No. 34: Straight Baselines, Iceland (US Department of State)',
+        url: 'https://www.state.gov/wp-content/uploads/2019/11/LIS-34.pdf',
+      },
+      {
+        title: 'Marine Regions: Icelandic Exclusive Economic Zone (Flanders Marine Institute, Maritime Boundaries v12, CC BY 4.0)',
+        url: 'https://marineregions.org/eezdetails.php?mrgid=5680',
+      },
+      {
+        title:
+          'How the limits on the map were drawn: 1901 is measured 3 miles from the coast, with bays under 10 miles wide closed. 1952, 1958 and 1972 use the baselines published in 1961; in 1952 and 1958 the real line ran slightly closer to shore on four stretches. 1975 shows the zone as it is today.',
+        url: '',
+      },
     ],
   },
 ];

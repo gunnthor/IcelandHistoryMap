@@ -13,6 +13,8 @@ import { Basemap, ensurePanes } from './Basemap';
 import { useCamera } from './camera';
 import { PlaceCard, SeatCard } from './Cards';
 import { ICELAND_LAND, MAX_BOUNDS } from './geo';
+import { LIMITS, LIMITS_EVENT_ID } from '../../data/fishingLimits';
+import { LimitsCard, useLimitsLayer } from './Limits';
 import { MapControls } from './MapControls';
 import { EventLayer, MarkerState, MarkerText } from './markers';
 import { Dodge, traceBounds, useClanLayer, useGlaciers, usePlaces, useRouteLine } from './overlays';
@@ -127,6 +129,8 @@ export function MapStage() {
   useGlaciers(map, glacierDodge);
   usePlaces(map, lang, placeDodge);
   useRouteLine(map, x.route?.stops ?? null, x.state.routeCursor);
+  const limitLabel = useCallback((i: number) => `${t.map.limits.short(LIMITS[i].miles)} · ${LIMITS[i].year}`, [t]);
+  useLimitsLayer(map, x.limitsOn, x.state.limitStep, limitLabel);
   const onMap = useMemo(() => new Set(x.mapEvents.map((e) => e.id)), [x.mapEvents]);
   const seatName = useCallback((pc: PowerCenter) => `${pc.name}, ${CLAN_CONFIG[pc.clan].label}`, []);
   useClanLayer(
@@ -209,6 +213,10 @@ export function MapStage() {
   // Compact: controls and credits step aside once the sheet is above peek.
   const sheetHigh = mode === 'compact' && insets.bottom > window.innerHeight * 0.53;
   const empty = x.filtered.length === 0;
+  // The Cod Wars story carries the stepper itself; on phones any open story
+  // needs the room.
+  const limitsCard =
+    x.state.showLimits && x.state.selectedId !== LIMITS_EVENT_ID && !(x.selected && (mode === 'compact' || short));
 
   return (
     <main id="map" className="map-stage" data-style={style} aria-label={t.map.aria}>
@@ -235,7 +243,9 @@ export function MapStage() {
 
       <MapControls map={map} tracing={tracing} onTrace={trace} hidden={sheetHigh} />
 
-      <Credits style={style} hidden={sheetHigh} compact={mode === 'compact' || short} />
+      {limitsCard && <LimitsCard />}
+
+      <Credits style={style} limits={x.limitsOn} hidden={sheetHigh} compact={mode === 'compact' || short} />
 
       {empty && (
         <div className="map-empty">
@@ -259,13 +269,14 @@ export function MapStage() {
 // Esri's terms and OSM's licence both require visible attribution; the
 // 1590 plate is public domain but credited all the same. Wide: one quiet
 // line. Compact: an (i) that opens the line, so it never sits on the dock.
-function Credits({ style, hidden, compact }: { style: string; hidden: boolean; compact: boolean }) {
+function Credits({ style, limits, hidden, compact }: { style: string; limits: boolean; hidden: boolean; compact: boolean }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const parts =
     style === 'ortelius'
       ? [t.map.creditOrtelius]
       : [style === 'satellite' ? t.map.creditImagery : t.map.creditRelief, t.map.creditGlaciers];
+  if (limits) parts.push(t.map.creditLimits);
   const line = (
     <>
       <a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">

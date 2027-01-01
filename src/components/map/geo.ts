@@ -18,6 +18,11 @@ export const ICELAND_LAND = L.latLngBounds([63.3, -24.6], [66.6, -13.4]);
  *  that lifts a marker clear of the sheet is clamped to nothing. */
 export const MAX_BOUNDS = L.latLngBounds([54, -42], [72.5, 4]);
 
+/** The same with the fishing limits on the map: the 200-mile line is over twice
+ *  as wide as Iceland, so the view has to go further out — and on a phone, with
+ *  the sheet up, its centre lies far to the south of what's being shown. */
+export const LIMITS_MAX_BOUNDS = L.latLngBounds([-60, -170], [85, 130]);
+
 /** Bounds for the Ortelius engraving: a least-squares fit of 23 identifiable
  *  features on the chart (Hekla, Skálholt, Hólar, Papey…) against their real
  *  coordinates, with latitude fitted in Mercator-Y because Leaflet stretches

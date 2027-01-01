@@ -1072,3 +1072,159 @@
 .map-canvas[data-route] .cl-marker[data-key^='s:'] {
   display: none;
 }
+
+/* ── Fishing limits ──
+   Brass = the line in force; lines already passed stay as hairlines. */
+.map-stage .map-limit,
+.map-stage .map-limit-casing {
+  stroke-opacity: 0;
+  fill-opacity: 0;
+  transition: stroke-opacity var(--dur-slow) var(--ease-out), fill-opacity var(--dur-slow) var(--ease-out);
+}
+.map-stage .map-limit {
+  stroke: var(--brass-300);
+  fill: var(--brass-400);
+}
+.map-stage .map-limit-casing {
+  stroke: var(--basalt-950);
+}
+.map-stage .map-limit.is-past {
+  stroke: var(--vellum-50);
+  stroke-width: 1.25;
+  stroke-opacity: 0.75;
+}
+.map-stage .map-limit-casing.is-past {
+  stroke-width: 3;
+  stroke-opacity: 0.3;
+}
+.map-stage .map-limit.is-now {
+  stroke-opacity: 1;
+  fill-opacity: 0.16;
+}
+.map-stage .map-limit-casing.is-now {
+  stroke-opacity: 0.55;
+}
+.map-limit-tag > span {
+  position: absolute;
+  top: 7px;
+  transform: translateX(-50%);
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--basalt-850);
+  color: var(--brass-300);
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+
+.map-limit-tag.is-on-line > span {
+  top: 0;
+  transform: translate(-50%, -50%);
+}
+
+/* The stepper: on vellum in the story, on basalt in its own card. */
+.limits {
+  --lim-text: var(--bone-100);
+  --lim-quiet: var(--bone-400);
+  --lim-on: var(--brass-300);
+  --lim-line: var(--line-dark-strong);
+  width: 100%;
+}
+.on-vellum .limits {
+  --lim-text: var(--ink-900);
+  --lim-quiet: var(--ink-500);
+  --lim-on: var(--oxblood);
+  --lim-line: var(--vellum-300);
+}
+.limits__years {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.limits__year {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  min-height: var(--touch);
+  padding: var(--sp-1_5) 0 var(--sp-1);
+  border-top: 2px solid var(--lim-line);
+  color: var(--lim-quiet);
+  text-align: left;
+  transition: border-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+.limits__year[data-past],
+.limits__year[aria-checked='true'] {
+  border-top-color: var(--lim-on);
+}
+.limits__year[aria-checked='true'] {
+  color: var(--lim-on);
+}
+@media (hover: hover) {
+  .limits__year:hover {
+    color: var(--lim-text);
+  }
+}
+.limits__n {
+  font-size: var(--fs-ui);
+  line-height: 18px;
+  font-weight: 600;
+}
+.limits__mi {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  white-space: nowrap;
+}
+.limits__text {
+  /* Room for the longest step, so nothing below moves as the years play. */
+  min-height: calc(3 * var(--lh-small));
+  margin-top: var(--sp-1_5);
+  color: var(--lim-text);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.limits__text strong,
+.limits__more {
+  display: block;
+}
+.limits__text strong {
+  font-weight: 600;
+}
+.limits__note {
+  margin-top: var(--sp-1_5);
+  color: var(--lim-quiet);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+/* The layer's own card, top left; Limits.tsx places it. */
+.map-limits {
+  position: absolute;
+  z-index: var(--z-map-ui);
+  width: min(360px, calc(100vw - 2 * var(--sp-4)));
+  padding: var(--sp-2) var(--sp-4) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--glass);
+  box-shadow: var(--e2);
+  color: var(--bone-100);
+}
+.map-limits__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: calc(-1 * var(--sp-3));
+}
+.map-limits__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-subtitle);
+  line-height: var(--lh-subtitle);
+}
+.map-limits .limits__text {
+  min-height: calc(4 * var(--lh-small));
+}
+.app[data-short] .map-limits .limits__note {
+  display: none;
+}

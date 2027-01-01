@@ -1437,3 +1437,23 @@
 .story--side .story-ribbon__sub {
   display: none;
 }
+
+/* The Cod Wars peek: the year stepper tells the story, so on ordinary phones
+   the summary gives way to it, and on the smallest the dateline does too. */
+.story--sheet[data-layout='peek'] .lede__limits {
+  display: none;
+}
+@media (max-height: 950px) {
+  .story--sheet[data-layout='peek'] .limits ~ .lede__text {
+    display: none;
+  }
+}
+@media (max-height: 600px) {
+  .story--sheet[data-layout='peek'] .limits__text {
+    min-height: 0;
+  }
+  .story--sheet[data-layout='peek'] .limits__more,
+  .story--sheet[data-layout='peek'] .masthead:has(+ .lede .limits) :is(.masthead__where, .masthead__certainty) {
+    display: none;
+  }
+}

@@ -2115,6 +2115,27 @@ export const eventTranslations: Record<string, EventTranslation> = {
         title: 'Wikipedia: Cod Wars (á ensku)',
         url: 'https://en.wikipedia.org/wiki/Cod_Wars',
       },
+      {
+        title: 'Landhelgisgæslan: Þorskastríðin — fiskveiðideilur Íslendinga við erlendar þjóðir',
+        url: 'https://www.lhg.is/media/frettir/LHG-Yfirlitsritid.pdf',
+      },
+      {
+        title: 'Reglugerð um fiskveiðilandhelgi Íslands, 15. júlí 1975 (á ensku, FAOLEX)',
+        url: 'https://faolex.fao.org/docs/pdf/ice1319.pdf',
+      },
+      {
+        title: 'Limits in the Seas nr. 34: grunnlínur Íslands (bandaríska utanríkisráðuneytið, á ensku)',
+        url: 'https://www.state.gov/wp-content/uploads/2019/11/LIS-34.pdf',
+      },
+      {
+        title: 'Marine Regions: Efnahagslögsaga Íslands (Flanders Marine Institute, Maritime Boundaries v12, CC BY 4.0, á ensku)',
+        url: 'https://marineregions.org/eezdetails.php?mrgid=5680',
+      },
+      {
+        title:
+          'Svona voru mörkin á kortinu teiknuð: 1901 er mælt 3 mílur frá ströndinni og flóum sem eru mjórri en 10 mílur lokað. 1952, 1958 og 1972 fylgja grunnlínum sem birtar voru 1961; 1952 og 1958 lá línan í raun örlítið nær landi á fjórum köflum. 1975 sýnir lögsöguna eins og hún er í dag.',
+        url: '',
+      },
     ],
   },
 };

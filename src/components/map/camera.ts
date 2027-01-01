@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import L from 'leaflet';
+import { LIMITS_BOUNDS, LIMITS_EVENT_ID } from '../../data/fishingLimits';
 import { ConflictEvent } from '../../types';
 import { Explorer } from '../../state/explorer';
 import { getInsets, prefersReducedMotion, useInsets } from '../../state/layout';
@@ -7,6 +8,8 @@ import { STYLE_MAX_ZOOM } from './Basemap';
 import {
   DEEPEST_FLIGHT,
   ICELAND_LAND,
+  LIMITS_MAX_BOUNDS,
+  MAX_BOUNDS,
   centreFor,
   clamp,
   comfortablyVisible,
@@ -25,7 +28,7 @@ import {
 
 type Intent =
   | { kind: 'iceland' }
-  | { kind: 'bounds'; bounds: L.LatLngBounds; maxZoom: number }
+  | { kind: 'bounds'; bounds: L.LatLngBounds; maxZoom: number; padding?: number }
   | { kind: 'event'; id: string }
   /** A remembered viewpoint (what the visitor was looking at before a story). */
   | { kind: 'view'; center: L.LatLng; zoom: number }
@@ -122,6 +125,42 @@ export function useCamera(map: L.Map | null, x: Explorer): Camera {
     [frame],
   );
 
+  // ── How far out the view may go ──
+  // Normally just below "Iceland fills the screen": enough room to fit it
+  // beside an open panel, never so far out that it's a speck in the ocean.
+  // The fishing limits need more.
+  const setRange = useCallback(
+    (limits: boolean) => {
+      if (!map) return;
+      const size = map.getSize();
+      const full = L.bounds([0, 0], [size.x, size.y]);
+      const z = limits ? 3 : Math.max(3, fitZoom(map, ICELAND_LAND, full, 0) - 1);
+      const bounds = limits ? LIMITS_MAX_BOUNDS : MAX_BOUNDS;
+      if (map.getMinZoom() !== z) map.setMinZoom(z);
+      if (map.options.maxBounds !== bounds) map.setMaxBounds(bounds);
+    },
+    [map],
+  );
+
+  const frameLimits = useCallback(
+    (opts: { animate?: boolean } = {}) => {
+      const bounds = L.latLngBounds(LIMITS_BOUNDS);
+      setRange(true);
+      // A line, not markers: it can come close to the edges.
+      intent.current = { kind: 'bounds', bounds, maxZoom: 9, padding: 16 };
+      frame(bounds, 9, { ...opts, padding: 16 });
+    },
+    [frame, setRange],
+  );
+
+  /** What opening a story shows: its place — or, for the Cod Wars, the sea
+   *  they were fought over. */
+  const focusStory = useCallback(
+    (e: ConflictEvent, opts: { animate?: boolean } = {}) =>
+      e.id === LIMITS_EVENT_ID ? frameLimits(opts) : focusEvent(e, opts),
+    [focusEvent, frameLimits],
+  );
+
   /** Re-apply whatever the view is for, in the current visible rect. */
   const reframe = useCallback(
     (opts: { animate?: boolean } = {}) => {
@@ -129,7 +168,7 @@ export function useCamera(map: L.Map | null, x: Explorer): Camera {
       const i = intent.current;
       const sel = live.current.selected;
       if (i.kind === 'iceland') fitIceland(opts);
-      else if (i.kind === 'bounds') frame(i.bounds, i.maxZoom, opts);
+      else if (i.kind === 'bounds') frame(i.bounds, i.maxZoom, { ...opts, padding: i.padding });
       else if (i.kind === 'event') {
         const e = live.current.byId.get(i.id);
         if (e) move(centreFor(map, e.coordinates, map.getZoom()), map.getZoom(), opts);
@@ -147,14 +186,7 @@ export function useCamera(map: L.Map | null, x: Explorer): Camera {
   useEffect(() => {
     if (!map) return;
     readyAt.current = performance.now() + 1000;
-    const updateMinZoom = () => {
-      const size = map.getSize();
-      const full = L.bounds([0, 0], [size.x, size.y]);
-      // Just below "Iceland fills the screen": enough room to fit it beside
-      // an open panel, never so far out that it's a speck in the ocean.
-      map.setMinZoom(Math.max(3, fitZoom(map, ICELAND_LAND, full, 0) - 1));
-    };
-    updateMinZoom();
+    setRange(live.current.limitsOn);
     const onUser = () => {
       if (!auto.current) intent.current = { kind: 'free' };
     };
@@ -176,7 +208,7 @@ export function useCamera(map: L.Map | null, x: Explorer): Camera {
       map.invalidateSize({ debounceMoveend: true });
       window.clearTimeout(t);
       t = window.setTimeout(() => {
-        updateMinZoom();
+        setRange(live.current.limitsOn);
         framedInsets.current = getInsets();
         reframe({ animate: false });
       }, 120);
@@ -190,7 +222,7 @@ export function useCamera(map: L.Map | null, x: Explorer): Camera {
     if (sel) {
       lastSelected.current = sel.id;
       beforeStory.current = { kind: 'iceland' };
-      focusEvent(sel, { animate: false });
+      focusStory(sel, { animate: false });
     } else fitIceland({ animate: false });
 
     return () => {
@@ -263,12 +295,16 @@ export function useCamera(map: L.Map | null, x: Explorer): Camera {
         if (back.kind === 'iceland') fitIceland();
         else if (back.kind === 'bounds') {
           intent.current = back;
-          frame(back.bounds, back.maxZoom);
+          frame(back.bounds, back.maxZoom, { padding: back.padding });
         } else if (back.kind === 'view') {
           intent.current = { kind: 'free' };
           move(back.center, back.zoom);
         } else intent.current = { kind: 'free' };
       } else if (intent.current.kind === 'event') intent.current = { kind: 'free' };
+      return;
+    }
+    if (e.id === LIMITS_EVENT_ID) {
+      frameLimits();
       return;
     }
     // Picked on the map: it's already in front of you. Only move if it's
@@ -284,7 +320,33 @@ export function useCamera(map: L.Map | null, x: Explorer): Camera {
       return;
     }
     focusEvent(e);
-  }, [map, selId, routeKey, focusEvent, frame, fitIceland, move]);
+  }, [map, selId, routeKey, focusEvent, frameLimits, frame, fitIceland, move]);
+
+  // ── The fishing limits, as a layer ──
+  const { showLimits } = x.state;
+  const firstLimits = useRef(true);
+  useEffect(() => {
+    if (!map) return;
+    if (firstLimits.current) {
+      firstLimits.current = false;
+      return;
+    }
+    if (showLimits) frameLimits();
+    else if (!live.current.selected && intent.current.kind === 'bounds') fitIceland();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, showLimits]);
+
+  // Out of reach again once they're gone — after the flight home, or the
+  // tighter bounds would cut it short.
+  const { limitsOn } = x;
+  useEffect(() => {
+    if (limitsOn) {
+      setRange(true);
+      return;
+    }
+    const t = window.setTimeout(() => setRange(false), 2000);
+    return () => window.clearTimeout(t);
+  }, [limitsOn, setRange]);
 
   // ── Filters, search and eras: show what matches ──
   // Narrowing the map must never leave the visitor looking at an empty
@@ -347,7 +409,7 @@ export function useCamera(map: L.Map | null, x: Explorer): Camera {
   useEffect(() => {
     if (!map || !focusRequest) return;
     const sel = live.current.selected;
-    if (sel) focusEvent(sel);
+    if (sel) focusStory(sel);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, focusRequest]);
 

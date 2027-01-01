@@ -35,6 +35,7 @@ export const STYLE_MAX_ZOOM: Record<MapStyle, number> = {
 const PANES: [string, number][] = [
   ['glaciers', 380],
   ['glacierLabels', 390],
+  ['limits', 410],
   ['route', 420],
   ['trace', 430],
   ['seats', 560],
@@ -49,6 +50,7 @@ export function ensurePanes(map: L.Map): void {
   // Decorative layers never take the pointer.
   map.getPane('glaciers')!.style.pointerEvents = 'none';
   map.getPane('glacierLabels')!.style.pointerEvents = 'none';
+  map.getPane('limits')!.style.pointerEvents = 'none';
   map.getPane('route')!.style.pointerEvents = 'none';
 }
 
